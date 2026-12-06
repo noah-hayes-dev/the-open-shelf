@@ -51,8 +51,8 @@
   }
   function paint() {
     elPlay.innerHTML = audio.paused
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/the-open-shelf/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/the-open-shelf/></svg>';
     elPlay.setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
     elTime.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
     if (audio.duration) elSeek.value = String((audio.currentTime / audio.duration) * 1000);

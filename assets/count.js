@@ -1,7 +1,7 @@
 /* Counts page loads and episode plays on our own worker. No cookies, no ids, no third party.
    Any URL carrying test=1 is not counted, so my own checks do not inflate the numbers. */
 (function () {
-  if (/[?&]test=1/.test(location.search)) return;
+  if (/the-open-shelf/[?&]test=1/.test(location.search)) return;
   var BASE = 'https://nabta-scores.qkkqjk.workers.dev';
   function hit(g) {
     try { fetch(BASE + '/play?g=' + encodeURIComponent(g), { method: 'POST', keepalive: true }).catch(function () {}); } catch (e) {}

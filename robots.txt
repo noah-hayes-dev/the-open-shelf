@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://the-open-shelf.surge.sh/sitemap.xml
+Sitemap: https://noah-hayes-dev.github.io/the-open-shelf/sitemap.xml

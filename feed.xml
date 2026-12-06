@@ -2,30 +2,30 @@
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
     <title>The Open Shelf</title>
-    <link>https://the-open-shelf.surge.sh/</link>
-    <atom:link href="https://the-open-shelf.surge.sh/feed.xml" rel="self" type="application/rss+xml"/>
+    <link>https://noah-hayes-dev.github.io/the-open-shelf/</link>
+    <atom:link href="https://noah-hayes-dev.github.io/the-open-shelf/feed.xml" rel="self" type="application/rss+xml"/the-open-shelf/>
     <description>The Open Shelf is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</description>
     <language>en</language>
     <itunes:author>The Open Shelf</itunes:author>
-    <itunes:image href="https://the-open-shelf.surge.sh/assets/cover-3000.jpg"/>
+    <itunes:image href="https://noah-hayes-dev.github.io/the-open-shelf/assets/cover-3000.jpg"/the-open-shelf/>
     <itunes:summary>The Open Shelf is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</itunes:summary>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <podcast:guid>795e82d9-0d1a-5d8c-a06b-973b10482305</podcast:guid>
     <podcast:locked owner="noahhayesx@gmail.com">no</podcast:locked>
     <itunes:category text="Arts">
-      <itunes:category text="Books"/>
+      <itunes:category text="Books"/the-open-shelf/>
     </itunes:category>
     <lastBuildDate>Sun, 06 Dec 2026 01:10:00 GMT</lastBuildDate>
     <item>
       <title>Bartleby, the Scrivener, Part 3</title>
-      <link>https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/#part-3</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/#part-3</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/#part-3</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/#part-3</guid>
       <pubDate>Sun, 06 Dec 2026 00:30:00 GMT</pubDate>
       <description>Part three of three. A quiet refusal, a move to another wall, and the end of the story. Thirty minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/bartleby-the-scrivener/3.mp3" length="14410605" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/bartleby-the-scrivener/3.mp3" length="14410605" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>1801</itunes:duration>
       <itunes:episode>13</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -33,13 +33,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Re
     </item>
     <item>
       <title>Bartleby, the Scrivener, Part 2</title>
-      <link>https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/#part-2</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/#part-2</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/#part-2</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/#part-2</guid>
       <pubDate>Sun, 06 Dec 2026 00:20:00 GMT</pubDate>
       <description>Part two of three. The lawyer tries kindness, then a change of office, and Bartleby answers the same way each time. Thirty-one minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/bartleby-the-scrivener/2.mp3" length="14694573" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/bartleby-the-scrivener/2.mp3" length="14694573" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>1837</itunes:duration>
       <itunes:episode>12</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -47,13 +47,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Re
     </item>
     <item>
       <title>Bartleby, the Scrivener, Part 1</title>
-      <link>https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/#part-1</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/#part-1</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/#part-1</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/#part-1</guid>
       <pubDate>Sun, 06 Dec 2026 00:10:00 GMT</pubDate>
       <description>A new copyist is hired, works well, and then quietly declines to do any more. Part one of three. Thirty minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/bartleby-the-scrivener/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/bartleby-the-scrivener/1.mp3" length="14475693" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/bartleby-the-scrivener/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/bartleby-the-scrivener/1.mp3" length="14475693" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>1809</itunes:duration>
       <itunes:episode>11</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -61,13 +61,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #11231. Re
     </item>
     <item>
       <title>A Modest Proposal</title>
-      <link>https://the-open-shelf.surge.sh/library/b/a-modest-proposal/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/library/b/a-modest-proposal/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/library/b/a-modest-proposal/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/library/b/a-modest-proposal/</guid>
       <pubDate>Sun, 06 Dec 2026 06:30:00 GMT</pubDate>
       <description>A calm and reasonable plan for the children of the poor, offered by a man who means none of it. Twenty-one minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1080. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/a-modest-proposal/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/a-modest-proposal/1.mp3" length="9850989" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1080. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/a-modest-proposal/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/a-modest-proposal/1.mp3" length="9850989" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>1231</itunes:duration>
       <itunes:episode>10</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -75,13 +75,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1080. Rea
     </item>
     <item>
       <title>Apology</title>
-      <link>https://the-open-shelf.surge.sh/library/b/apology/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/library/b/apology/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/library/b/apology/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/library/b/apology/</guid>
       <pubDate>Sun, 06 Dec 2026 06:20:00 GMT</pubDate>
       <description>Socrates answers the charges against him in an Athenian court, hears the verdict, and speaks to the court one last time. Translated by Benjamin Jowett. Sixty-two minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1656. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/apology/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/apology/1.mp3" length="29953005" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1656. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/apology/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/apology/1.mp3" length="29953005" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>3744</itunes:duration>
       <itunes:episode>9</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -89,13 +89,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1656. Rea
     </item>
     <item>
       <title>The Declaration of Independence</title>
-      <link>https://the-open-shelf.surge.sh/library/b/the-declaration-of-independence/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/library/b/the-declaration-of-independence/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-declaration-of-independence/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-declaration-of-independence/</guid>
       <pubDate>Sun, 06 Dec 2026 06:10:00 GMT</pubDate>
       <description>The thirteen colonies set out, in plain words, why they are dissolving the ties that bind them to the crown. Nine minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/the-declaration-of-independence/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/the-declaration-of-independence/1.mp3" length="4512621" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-declaration-of-independence/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/the-declaration-of-independence/1.mp3" length="4512621" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>564</itunes:duration>
       <itunes:episode>8</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -103,13 +103,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1. Read i
     </item>
     <item>
       <title>The Fall of the House of Usher</title>
-      <link>https://the-open-shelf.surge.sh/library/b/the-fall-of-the-house-of-usher/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/library/b/the-fall-of-the-house-of-usher/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-fall-of-the-house-of-usher/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-fall-of-the-house-of-usher/</guid>
       <pubDate>Sun, 06 Dec 2026 06:00:00 GMT</pubDate>
       <description>A man rides to the house of his oldest friend and finds the house and its master sinking together. Forty-four minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #932. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/the-fall-of-the-house-of-usher/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/the-fall-of-the-house-of-usher/1.mp3" length="21169005" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #932. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-fall-of-the-house-of-usher/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/the-fall-of-the-house-of-usher/1.mp3" length="21169005" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>2646</itunes:duration>
       <itunes:episode>7</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -117,13 +117,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #932. Read
     </item>
     <item>
       <title>The Yellow Wallpaper</title>
-      <link>https://the-open-shelf.surge.sh/e/06-the-yellow-wallpaper/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/e/06-the-yellow-wallpaper/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/e/06-the-yellow-wallpaper/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/e/06-the-yellow-wallpaper/</guid>
       <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
       <description>A woman confined to an upstairs room for a rest cure starts to see someone moving behind the wallpaper. Thirty-eight minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1952. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/the-yellow-wallpaper/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/the-yellow-wallpaper/1.mp3" length="18380589" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1952. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-yellow-wallpaper/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/the-yellow-wallpaper/1.mp3" length="18380589" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>2297</itunes:duration>
       <itunes:episode>6</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -131,13 +131,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1952. Rea
     </item>
     <item>
       <title>The Gift of the Magi</title>
-      <link>https://the-open-shelf.surge.sh/e/05-the-gift-of-the-magi/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/e/05-the-gift-of-the-magi/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/e/05-the-gift-of-the-magi/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/e/05-the-gift-of-the-magi/</guid>
       <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
       <description>A young couple with no money each sell the one thing they own to buy the other a Christmas present. Ten minutes, and the ending still lands.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #7256. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/the-gift-of-the-magi/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/ep-05-the-gift-of-the-magi.mp3" length="5971053" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #7256. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-gift-of-the-magi/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/ep-05-the-gift-of-the-magi.mp3" length="5971053" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>746</itunes:duration>
       <itunes:episode>5</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -145,13 +145,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #7256. Rea
     </item>
     <item>
       <title>The Raven</title>
-      <link>https://the-open-shelf.surge.sh/e/04-the-raven/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/e/04-the-raven/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/e/04-the-raven/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/e/04-the-raven/</guid>
       <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
       <description>A man grieving Lenore at midnight is visited by a bird that says one word. Poe&#39;s poem, read in full, under six minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1065. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/the-raven/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/ep-04-the-raven.mp3" length="3235629" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1065. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-raven/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/ep-04-the-raven.mp3" length="3235629" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>404</itunes:duration>
       <itunes:episode>4</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -159,13 +159,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1065. Rea
     </item>
     <item>
       <title>The Masque of the Red Death</title>
-      <link>https://the-open-shelf.surge.sh/e/03-the-masque-of-the-red-death/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/e/03-the-masque-of-the-red-death/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/e/03-the-masque-of-the-red-death/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/e/03-the-masque-of-the-red-death/</guid>
       <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
       <description>A prince seals his friends inside an abbey to wait out a plague, and throws a masked ball. One guest in the seventh room is not on the list. Twelve minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1064. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/the-masque-of-the-red-death/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/ep-03-the-masque-of-the-red-death.mp3" length="7051437" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1064. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-masque-of-the-red-death/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/ep-03-the-masque-of-the-red-death.mp3" length="7051437" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>881</itunes:duration>
       <itunes:episode>3</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -173,13 +173,13 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1064. Rea
     </item>
     <item>
       <title>The Cask of Amontillado</title>
-      <link>https://the-open-shelf.surge.sh/e/02-the-cask-of-amontillado/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/e/02-the-cask-of-amontillado/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/e/02-the-cask-of-amontillado/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/e/02-the-cask-of-amontillado/</guid>
       <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
       <description>Montresor has borne a thousand injuries from Fortunato, and tonight he invites him down into the wine cellar. Poe&#39;s coldest revenge story, fifteen minutes.
 
-Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1063. Read it too, with the cover, at https://the-open-shelf.surge.sh/library/b/the-cask-of-amontillado/</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/ep-02-the-cask-of-amontillado.mp3" length="7307565" type="audio/mpeg"/>
+Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1063. Read it too, with the cover, at https://noah-hayes-dev.github.io/the-open-shelf/library/b/the-cask-of-amontillado/</description>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/ep-02-the-cask-of-amontillado.mp3" length="7307565" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>913</itunes:duration>
       <itunes:episode>2</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
@@ -187,15 +187,15 @@ Read in full by a synthetic voice. Text from Project Gutenberg, eBook #1063. Rea
     </item>
     <item>
       <title>A Christmas Carol, Stave One: Marley&#39;s Ghost</title>
-      <link>https://the-open-shelf.surge.sh/e/01-a-christmas-carol-stave-one-marleys-ghost/</link>
-      <guid isPermaLink="true">https://the-open-shelf.surge.sh/e/01-a-christmas-carol-stave-one-marleys-ghost/</guid>
+      <link>https://noah-hayes-dev.github.io/the-open-shelf/e/01-a-christmas-carol-stave-one-marleys-ghost/</link>
+      <guid isPermaLink="true">https://noah-hayes-dev.github.io/the-open-shelf/e/01-a-christmas-carol-stave-one-marleys-ghost/</guid>
       <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
       <description>Marley is dead. That is the first thing you are told, and Scrooge will not let it soften him: the counting-house stays cold, the clerk stays in the dark, and the season is humbug.
 
 Then Marley&#39;s face appears where the door knocker should be, and the night stops being ordinary.
 
 The first stave of Dickens&#39; ghost story, read in full, thirty-eight minutes.</description>
-      <enclosure url="https://the-open-shelf.surge.sh/audio/ep-01-marleys-ghost.mp3" length="18187889" type="audio/mpeg"/>
+      <enclosure url="https://noah-hayes-dev.github.io/the-open-shelf/audio/ep-01-marleys-ghost.mp3" length="18187889" type="audio/mpeg"/the-open-shelf/>
       <itunes:duration>2273</itunes:duration>
       <itunes:episode>1</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
