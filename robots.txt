@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://the-open-shelf.surge.sh/sitemap.xml
