@@ -854,6 +854,23 @@ def withdraw():
     return gone
 
 
+def one_name_pass():
+    """Every chapter page was written under the site's former name. Fix each one, every
+    run, so a page that is never regenerated still cannot keep the old wordmark."""
+    fixed = 0
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "audio")]
+        for fn in filenames:
+            if not fn.endswith(".html"):
+                continue
+            p = os.path.join(dirpath, fn)
+            s = read(p)
+            t = one_name(s)
+            if t != s and write(p, t):
+                fixed += 1
+    return fixed
+
+
 ASSETS = {}
 
 
@@ -884,9 +901,10 @@ def main():
     build_audiobook_page()
     rebuild_feeds([b["slug"] for b in all_books])
     write_search_index(all_books)
+    renamed = one_name_pass()
 
-    print("books: %d, with audio: %d, book pages rewritten: %d, withdrawn: %s"
-          % (len(all_books), sum(1 for b in all_books if audio_hours(b)), touched, gone or "none"))
+    print("books: %d, with audio: %d, book pages rewritten: %d, withdrawn: %s, old name fixed: %d"
+          % (len(all_books), sum(1 for b in all_books if audio_hours(b)), touched, gone or "none", renamed))
 
 
 if __name__ == "__main__":
