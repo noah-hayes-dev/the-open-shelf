@@ -800,7 +800,7 @@ def build_audiobook_page():
 details.chaps table{margin:0}
 </style>
 <meta name="theme-color" content="#101218">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Book","name":"Pride and Prejudice","author":{"@type":"Person","name":"Jane Austen"},"url":"%s/pride-and-prejudice-audiobook/","isAccessibleForFree":true,"inLanguage":"en","audio":[{"@type":"AudioObject","name":"Pride and Prejudice, read aloud","encodingFormat":"audio/mpeg","contentUrl":"%s"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Audiobook","name":"Pride and Prejudice","alternateName":"Pride and Prejudice audiobook, free, chapter by chapter","author":{"@type":"Person","name":"Jane Austen"},"inLanguage":"en","isAccessibleForFree":true,"url":"%s/pride-and-prejudice-audiobook/","description":"%s","audio":{"@type":"AudioObject","name":"Pride and Prejudice, read aloud by LibriVox volunteers","encodingFormat":"audio/mpeg","contentUrl":"%s","duration":"PT%s"}}</script>
 </head>
 <body>
 <main id="main" class="wrap">
@@ -817,11 +817,23 @@ details.chaps table{margin:0}
 %s</body>
 </html>
 """ % (
-        title, desc, BASE, title, desc, BASE, P, P, BASE, attr(secs[0]["u"]),
+        title, desc, BASE, title, desc, BASE, P, P, BASE, esc(desc), attr(secs[0]["u"]),
+        "%dH%dM" % (int(total // 3600), int((total % 3600) // 60)),
         hours(total), attr(secs[0]["u"]), "".join(rows), d["ids"][0],
         esc(d.get("title") or "Pride and Prejudice"), P, COUNTER,
     )
     write(os.path.join(ROOT, "pride-and-prejudice-audiobook", "index.html"), page)
+
+    # a page nobody can find is not published: make sure the sitemap lists it
+    sm_path = os.path.join(ROOT, "sitemap.xml")
+    if os.path.exists(sm_path):
+        sm = read(sm_path)
+        loc = "%s/pride-and-prejudice-audiobook/" % BASE
+        if loc not in sm:
+            entry = "  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (
+                loc, datetime.date.today().isoformat())
+            sm = sm.replace("</urlset>", entry + "</urlset>")
+            write(sm_path, sm)
 
 
 def withdraw():
