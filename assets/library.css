@@ -113,3 +113,10 @@ footer.site p{margin:0 0 8px}
 .skip{position:absolute;left:-9999px;top:0;z-index:9999;background:#f3eee3;color:#101218;padding:12px 18px;font:600 16px/1.2 var(--sans);text-decoration:none;border-radius:0 0 8px 0}
 .skip:focus{left:0}
 a:focus-visible,button:focus-visible,audio:focus-visible,summary:focus-visible{outline:3px solid #cf8b4e;outline-offset:3px}
+
+/* The read-only row: same books, visibly lighter than the shelf that plays. */
+.grid.quiet{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 16px;margin-bottom:56px}
+.grid.quiet li{opacity:.86}
+.grid.quiet img{box-shadow:0 4px 12px rgba(0,0,0,.32)}
+.grid.quiet .cap b{font-size:14px;font-weight:600}
+.grid.quiet .cap span{font-size:12.5px}
