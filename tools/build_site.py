@@ -224,8 +224,11 @@ def card(b):
     )
 
 
-def grid(items):
-    return '<ul class="grid start">' + "".join(items) + "</ul>"
+def grid(items, quiet=False):
+    """The shelf's main grid. quiet=True is for the row of books with no recording:
+    same books, visibly less weight than the ones that play."""
+    cls = "grid start quiet" if quiet else "grid start"
+    return '<ul class="%s">' % cls + "".join(items) + "</ul>"
 
 
 def search_bar(n):
@@ -402,9 +405,9 @@ def rebuild_index(path, all_books, is_home):
     s = re.sub(
         r'(<h2 class="sec">Read the full text</h2>\s*<p class="lede"[^>]*>)[^<]*(</p>\s*)<ul class="grid[^>]*>.*?</ul>',
         lambda m: m.group(1)
-        + "No recording yet. Free to read on the page."
+        + ("%d books with no recording yet. The full text of each is free on the page." % len(without))
         + m.group(2)
-        + grid([card(b) for b in by_title(without)]),
+        + grid([card(b) for b in by_title(without)], quiet=True),
         s,
         flags=re.S,
     )
