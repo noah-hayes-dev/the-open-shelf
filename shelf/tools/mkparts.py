@@ -129,6 +129,19 @@ def main():
     for c, f in zip(chapters, files):
         print(f'  {c["title"]:<10} {c["seconds"]:>8.1f}s  {os.path.getsize(f):>12,} bytes')
 
+    # the shelf reads the length from the catalogue, not from book.json, so the
+    # entry has to carry it; without it the card says nothing about time left
+    total = sum(c['seconds'] for c in chapters)
+    hours, mins = divmod(int(round(total / 60)), 60)
+    dur = (f'{hours}h {mins:02d}m' if hours else f'{mins}m')
+    entry = {
+        'slug': book['slug'], 'title': book['title'], 'author': book['author'],
+        'cover': book['cover'], 'ready': True, 'path': args.out.rstrip('/') + '/book.json',
+        'dur': dur,
+    }
+    print('\ncatalogue entry for books.json or private.json:')
+    print('  ' + json.dumps(entry))
+
 
 if __name__ == '__main__':
     main()
