@@ -137,7 +137,10 @@ function paintProgress(t) {
   $('tNow').textContent = fmt(t);
   // the times on this row are his time, not the recording's: at 1.5x the twenty
   // nine minutes of recording left are nineteen minutes of listening
-  const rate = (audio.playbackRate || speed || 1);
+  // the chosen speed is the truth here, not the audio element's rate: before the
+  // first play the element still reports 1, and the numbers would be the
+  // recording's minutes again on a book he has opened but not started
+  const rate = speed || 1;
   const rest = (d - t) / rate;
   $('tLeft').textContent = d ? `-${fmt(rest)}` : '';
   $('chLeft').textContent = d ? `${Math.max(0, Math.ceil(rest / 60))} min left` : '';
