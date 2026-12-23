@@ -399,7 +399,11 @@ function bookFiles() {
   for (const c of book.chapters) {
     if (c.audio) files.push(c.audio);
     if (c.text) files.push(c.text);
-    if (c.cues) files.push(c.cues);
+    // cues live inside book.json since the timing started travelling with the book;
+    // a chapter can still name a cue file instead, and only then is there one more
+    // address to save. An array here is not a file, and asking for one stalls the
+    // save at "Saved 4 of 5" forever.
+    if (typeof c.cues === 'string' && c.cues) files.push(c.cues);
   }
   files.push(book.cover || 'cover.jpg');
   return files;
