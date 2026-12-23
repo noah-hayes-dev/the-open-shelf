@@ -7,7 +7,7 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/apology/1.mp3",
+      "audio": "../../../audio/apology/1.mp3",
       "seconds": 3744
     }
   ],
