@@ -262,3 +262,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .words{--fade-top:12px;--fade-bot:14px}
   .words.manual{--fade-bot:16px}
 }
+
+/* a phone turned on its side: there is no room for the cover above the words, so
+   the cover steps out and the reading view and the controls share the height.
+   Without this the words ran under the chapter line and the play button was cut
+   off at the bottom edge. */
+@media (orientation:landscape) and (max-height:560px){
+  .art{display:none}
+  .phead{padding:calc(6px + env(safe-area-inset-top)) 12px 0}
+  .iconbtn{width:36px;height:36px}
+  .words{margin-top:6px;min-height:0}
+  .chline{margin-bottom:4px}
+  .track{height:22px}
+  .transport{gap:22px;margin-top:6px}
+  .play{width:50px;height:50px}
+  .skip{width:38px;height:38px}
+  .times{font-size:11px}
+  .foot{padding-top:6px;font-size:12.5px}
+}
