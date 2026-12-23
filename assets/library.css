@@ -81,7 +81,8 @@ footer.site p{margin:0 0 8px}
 .strip p{margin:4px 0 0;color:var(--muted);font-size:15px}
 @media (max-width:560px){
   header.site .wrap{gap:8px}
-  .wordmark .words{display:none}
+  /* the name stays visible on a phone: it is one short word */
+  .wordmark .words{display:inline}
   .wordmark .mark{width:34px;height:34px;border-radius:9px}
   nav.site{gap:14px;font-size:14px;flex:0 0 auto}
   nav.site a{padding:8px 0}
