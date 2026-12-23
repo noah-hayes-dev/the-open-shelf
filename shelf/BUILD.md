@@ -1,16 +1,49 @@
 # Two builds, and the gap between them
 
-`sh shelf/build.sh` makes two trees from the same source:
+`sh shelf/build.sh` makes two trees from the same source, side by side in
+`shelf/dist`:
 
 - `dist/public` — the shelf a stranger gets. The 52 public-domain books, and no
-  trace of the private file at all. This is what is deployed.
+  trace of the private file at all.
 - `dist/mine` — the same shelf plus `private.json` and `private/`. Built only for
   his own phone.
 
-`shelf/.gitignore` lists `private.json`, `private/` and `dist/`, so the private
-catalogue is kept out of the repository and out of every commit. That is why the
-deployed site returns 404 for `private.json`: the file has never been published,
-and it must not be, because the repository is public.
+Both are a local package. Nothing in CI runs this script: GitHub Pages serves the
+repository root directly, so what is live is the source tree itself, and
+`dist/public` matches the live site because it is copied from that tree, not
+because it is what got deployed. Running the script is a step someone takes by
+hand when a tree has to leave the machine. It copies the files it finds and skips
+the ones that are absent, so a missing optional file does not stop a build.
+
+`shelf/.gitignore` keeps the private catalogue and the built trees out of the
+repository and out of every commit — including the repository's own workflow,
+which runs `git add -A` when it rebuilds:
+
+    private.json
+    private/
+    dist/
+    _*.html
+    __pycache__/
+    *.pyc
+    audio/
+    .env
+    .env.*
+    *.key
+    *.pem
+
+Tested rather than assumed: with a `private.json`, a `private/` directory
+holding a book, a `dist/` tree, a `.pyc`, a private audio file, a draft page and
+an `.env` present in `shelf/`, `git status` listed none of them, and still listed
+a plain public file sitting beside them.
+
+That is why the deployed site returns 404 for `private.json`: the file has never
+been published, and it must not be, because the repository is public.
+
+**Where his own books go.** Anything imported from the phone, and every book that
+belongs to him rather than to the public shelf, lives under
+`shelf/private/books/`. Never `shelf/books/`: that directory is tracked and holds
+the 52 public books, so a blanket ignore there would swallow a real public book
+while looking like it was protecting something.
 
 ## The gap
 
@@ -51,10 +84,25 @@ build. Route B needs the decision more than the work. Neither is built.
 
 ## Getting the books into shape
 
-`tools/mkparts.py` cuts one long recording into parts that each fit under the
-25 MiB upload limit (the limit is real: the upload path refuses anything larger,
-measured at 26,214,400 bytes) and writes the `book.json` that plays them as
-chapters. A part is a chapter to the player, so no app code changes for a book in
-parts. It prints a catalogue entry carrying the length, because the shelf reads
+`shelf/tools/mkparts.py` cuts one long recording into parts that each fit under
+the 25 MiB upload limit (the limit is real: the upload path refuses anything
+larger, measured at 26,214,400 bytes) and writes the `book.json` that plays them
+as chapters. A part is a chapter to the player, so no app code changes for a book
+in parts. It prints a catalogue entry carrying the length, because the shelf reads
 the length from the catalogue and never from `book.json`; a book without that
 field shows no time left.
+
+## Where the fonts came from
+
+`shelf/fonts/` holds Inter, Source Serif 4 and their licence. They were not in
+this repository until 2026-12-23: the shelf had been rendering in system
+fallbacks without anyone noticing, and the service worker's precache was failing
+because it asked for both files. They were read by path out of the `waqt-shelf`
+branch of `noah-hayes-dev/waqt` at commit `e8fce33`, from a git bundle of that
+branch, and committed here as ordinary new files. The upload form set that
+commit's message ("Add files via upload") before it could be changed, which is
+why the provenance is written down here instead.
+
+The precache now adds its files one at a time and prints by name anything it
+missed, so a file going missing costs that file only and is a finding rather than
+a silence.
