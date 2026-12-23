@@ -230,6 +230,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    is not cut to "The Declaration ..." on a card whose cover already shows it */
 @media (max-width:360px){
   .book .t{-webkit-line-clamp:3;height:3.9em}
-  .book .a{font-size:11px}
+  .book .a{font-size:10.5px}
   .grid{gap:18px 10px;padding:0 12px}
 }
