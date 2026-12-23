@@ -381,7 +381,9 @@ function offerNext() {
 
 // the files that belong to this book, so a save or a removal touches all of them
 function bookFiles() {
-  const files = [];
+  // the chapter list first: without it there is nothing to play, even with every
+  // audio file already on the phone
+  const files = ['book.json'];
   for (const c of book.chapters) {
     if (c.audio) files.push(c.audio);
     if (c.text) files.push(c.text);
@@ -486,8 +488,32 @@ async function saveBook() {
   paintSave();
 }
 
+// the chapter list, from the network if it answers, from the phone if it does not
+async function loadBookJson() {
+  try {
+    const res = await fetch(`${BOOK}/book.json`);
+    if (res.ok) return await res.json();
+  } catch {}
+  try {
+    const hit = await caches.match(`${BOOK}/book.json`);
+    if (hit) return await hit.json();
+  } catch {}
+  return null;
+}
+
 async function main() {
-  book = await (await fetch(`${BOOK}/book.json`)).json();
+  book = await loadBookJson();
+  if (!book) {
+    // nothing to draw and nothing to guess: say what is missing, take the dead
+    // controls off the screen, and leave him a way back
+    const player = document.querySelector('.player');
+    if (player) player.classList.add('empty');
+    // no book means no title to show: the one in the page is the last book's
+    $('hTitle').textContent = '';
+    document.title = 'Waqt';
+    say('This book needs the signal once before it can open on its own.', true);
+    return;
+  }
   document.title = `${book.title} · Waqt`;
   $('hTitle').textContent = book.title;
   const cover = $('cover');
