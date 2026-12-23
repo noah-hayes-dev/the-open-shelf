@@ -33,6 +33,8 @@ function speed() {
 
 function left(dur, progress) {
   const total = minutes(dur);
+  // a book whose length is not written down says nothing rather than "0m left"
+  if (!total) return '';
   const rem = Math.max(0, Math.round((total * (1 - (progress || 0))) / speed()));
   if (rem >= 60) return `${Math.floor(rem / 60)}h ${String(rem % 60).padStart(2, '0')}m left`;
   return `${rem}m left`;
@@ -206,7 +208,7 @@ async function main() {
         body.append(
           el('div', 'c-label', 'Continue'),
           el('div', 'c-title', b.title),
-          el('div', 'c-meta', `${b.author} · ${left(b.dur, p)}`),
+          el('div', 'c-meta', [b.author, left(b.dur, p)].filter(Boolean).join(' · ')),
           (() => { const bar = el('div', 'c-bar'); bar.append(el('i', null, '')); bar.firstChild.style.width = `${Math.round(p * 100)}%`; return bar; })()
         );
         return body;
