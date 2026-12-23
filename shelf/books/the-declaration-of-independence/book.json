@@ -1,0 +1,15 @@
+{
+  "slug": "the-declaration-of-independence",
+  "title": "The Declaration of Independence",
+  "author": "Thomas Jefferson",
+  "category": "",
+  "cover": "../../../library/covers/the-declaration-of-independence.jpg",
+  "chapters": [
+    {
+      "title": "Complete reading",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-declaration-of-independence/1.mp3",
+      "seconds": 564
+    }
+  ],
+  "about": "The 1776 text in full: the grievances against the king and the sentence about equal creation. Under five thousand words, and worth reading rather than quoting."
+}
