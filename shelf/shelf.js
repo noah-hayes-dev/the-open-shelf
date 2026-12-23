@@ -39,13 +39,14 @@ function save(s) {
   try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch {}
 }
 
-function openBook(slug) {
+function openBook(slug, play) {
   const b = catalogue[slug];
   if (b && b.path) {
     const s = state();
     s.last = slug;
     save(s);
-    location.href = `./player.html?book=${encodeURIComponent(b.path)}`;
+    // the card at the top of the shelf has a play triangle on it, so it plays
+    location.href = `./player.html?book=${encodeURIComponent(b.path)}${play ? '&play=1' : ''}`;
     return;
   }
   // nothing recorded yet: say so, rather than doing nothing at all
@@ -131,10 +132,38 @@ function wireFind(books) {
   input.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
 }
 
+function shelfNote(msg, retry) {
+  const note = document.getElementById('shelfNote');
+  if (!note) return;
+  if (!msg) { note.remove(); return; }
+  note.textContent = msg;
+  if (retry) {
+    const b = el('button', null, 'Try again');
+    b.type = 'button';
+    b.onclick = () => location.reload();
+    note.append(document.createElement('br'), b);
+  }
+}
+
 async function main() {
-  const books = await (await fetch('./books.json')).json();
+  let books;
+  try {
+    const res = await fetch('./books.json');
+    if (!res.ok) throw new Error(String(res.status));
+    books = await res.json();
+  } catch {
+    // the one time this happens is a first visit with no signal: say so in words
+    // he can act on instead of leaving a white page
+    shelfNote('The shelf needs the connection once. After that it opens with no signal.', true);
+    return;
+  }
+  if (!Array.isArray(books) || !books.length) {
+    shelfNote('The shelf is empty. That is not right, so nothing has been touched.');
+    return;
+  }
   const s = state();
   wireFind(books);
+  shelfNote('');
   for (const b of books) catalogue[b.slug] = b;
 
   // progress seeded by the shelf file until this device has its own
@@ -177,7 +206,7 @@ async function main() {
       })(),
       (() => { const btn = el('span', 'c-play', PLAY); btn.setAttribute('role', 'button'); btn.setAttribute('aria-label', `Play ${b.title}`); return btn; })()
     );
-    card.onclick = () => openBook(b.slug);
+    card.onclick = () => openBook(b.slug, true);
   } else {
     card.remove();
   }
