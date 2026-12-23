@@ -1,28 +1,16 @@
 # Two builds, and the gap between them
 
-`sh shelf/build.sh` makes two trees from the same source, side by side in
-`shelf/dist`:
+`sh shelf/build.sh` makes two trees from the same source:
 
 - `dist/public` — the shelf a stranger gets. The 52 public-domain books, and no
-  trace of the private file at all.
+  trace of the private file at all. This is what is deployed.
 - `dist/mine` — the same shelf plus `private.json` and `private/`. Built only for
   his own phone.
 
-Both are a local package. Nothing in CI runs this script: GitHub Pages serves the
-repository root directly, so what is live is the source tree itself, and
-`dist/public` matches the live site because it is copied from that tree, not
-because it is what got deployed. Running the script is a step someone takes by
-hand when a tree has to leave the machine. The script copies the files it finds
-and skips the ones that are absent, so a missing optional file does not stop a
-build.
-
 `shelf/.gitignore` lists `private.json`, `private/` and `dist/`, so the private
-catalogue is kept out of the repository and out of every commit — including the
-repository's own workflow, which runs `git add -A` when it rebuilds. That is why
-the deployed site returns 404 for `private.json`: the file has never been
-published, and it must not be, because the repository is public. Tested rather
-than assumed: with a `private.json` and a `private/` directory present in
-`shelf/`, `git status` lists neither.
+catalogue is kept out of the repository and out of every commit. That is why the
+deployed site returns 404 for `private.json`: the file has never been published,
+and it must not be, because the repository is public.
 
 ## The gap
 
@@ -63,7 +51,7 @@ build. Route B needs the decision more than the work. Neither is built.
 
 ## Getting the books into shape
 
-`shelf/tools/mkparts.py` cuts one long recording into parts that each fit under the
+`tools/mkparts.py` cuts one long recording into parts that each fit under the
 25 MiB upload limit (the limit is real: the upload path refuses anything larger,
 measured at 26,214,400 bytes) and writes the `book.json` that plays them as
 chapters. A part is a chapter to the player, so no app code changes for a book in
