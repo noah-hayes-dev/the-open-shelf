@@ -21,8 +21,18 @@ const SHELL_FILES = [
   './icon-512.png',
 ];
 
+// Precache one file at a time. Adding the whole list at once is all or nothing:
+// a single missing file used to leave the cache empty and say nothing, which is
+// how two absent fonts went unnoticed. A miss now costs that file only, and the
+// names of what was missed are printed where a person can find them.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).catch(() => {}));
+  e.waitUntil(
+    caches.open(SHELL).then(async (c) => {
+      const results = await Promise.allSettled(SHELL_FILES.map(f => c.add(f)));
+      const missed = SHELL_FILES.filter((f, i) => results[i].status === 'rejected');
+      if (missed.length) console.warn('waqt: precache missed ' + missed.join(', '));
+    }).catch(() => {})
+  );
   self.skipWaiting();
 });
 
