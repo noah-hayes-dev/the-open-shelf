@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/the-gift-of-the-magi/1.mp3",
-      "seconds": 746
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-gift-of-the-magi/1.mp3",
+      "seconds": 746,
+      "text": "text/1.txt"
     }
   ],
   "about": "A young couple with no money each sell the one thing they own to buy the other a Christmas present. Five minutes long, and the ending still lands."
