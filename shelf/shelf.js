@@ -39,13 +39,35 @@ function save(s) {
 }
 
 function openBook(slug) {
-  const s = state();
-  s.last = slug;
-  save(s);
   const b = catalogue[slug];
-  // a book that has its own folder opens in the player; one that is still being
-  // recorded has nothing to play yet
-  if (b && b.path) location.href = `./player.html?book=${encodeURIComponent(b.path)}`;
+  if (b && b.path) {
+    const s = state();
+    s.last = slug;
+    save(s);
+    location.href = `./player.html?book=${encodeURIComponent(b.path)}`;
+    return;
+  }
+  // nothing recorded yet: say so, rather than doing nothing at all
+  notRecorded(b);
+}
+
+let soon = null;
+function notRecorded(b) {
+  if (soon) soon.remove();
+  const wrap = el('div', 'soon-wrap');
+  const card = el('div', 'soon-card');
+  card.append(
+    el('div', 'soon-t', b ? b.title : 'This book'),
+    el('div', 'soon-s', 'Not recorded yet. It is on the list.')
+  );
+  const close = el('button', 'soon-x', 'Close');
+  close.type = 'button';
+  close.onclick = () => { wrap.remove(); soon = null; };
+  card.append(close);
+  wrap.append(card);
+  wrap.onclick = (e) => { if (e.target === wrap) close.onclick(); };
+  document.body.append(wrap);
+  soon = wrap;
 }
 
 // A shelf of fifty-two is small enough to scroll, but nobody should have to.
@@ -57,15 +79,19 @@ function wireFind(books) {
   const count = document.getElementById('shelfCount');
   let noHit = null;
 
+  const savedBtn = document.getElementById('offlineBtn');
+  let onlySaved = false;
+
   const apply = () => {
     const q = input.value.trim().toLowerCase();
     let shown = 0;
     for (const cell of document.querySelectorAll('.book')) {
-      const hit = !q || (cell.dataset.find || '').includes(q);
+      const hit = (!q || (cell.dataset.find || '').includes(q))
+        && (!onlySaved || cell.dataset.saved === '1');
       cell.style.display = hit ? '' : 'none';
       if (hit) shown++;
     }
-    count.textContent = q ? `${shown} of ${books.length}` : String(books.length);
+    count.textContent = (q || onlySaved) ? `${shown} of ${books.length}` : String(books.length);
     // his own band narrows the same way, and steps out of the way when nothing in it matches
     const band = document.getElementById('mine');
     if (band) {
@@ -88,6 +114,16 @@ function wireFind(books) {
     btn.setAttribute('aria-expanded', String(on));
     if (on) { input.focus(); } else { input.value = ''; apply(); input.blur(); }
   };
+
+  // the badge counts what is on the phone; tapping it shows just those
+  if (savedBtn) {
+    savedBtn.onclick = () => {
+      onlySaved = !onlySaved;
+      savedBtn.classList.toggle('on', onlySaved);
+      savedBtn.setAttribute('aria-pressed', String(onlySaved));
+      apply();
+    };
+  }
 
   btn.onclick = () => open(bar.hidden);
   input.addEventListener('input', apply);
@@ -153,6 +189,13 @@ async function main() {
     img.src = b.cover;
     img.alt = '';
     img.loading = 'lazy';
+    // a cover that cannot be fetched becomes a plain card with the book on it,
+    // rather than a broken picture
+    img.addEventListener('error', () => {
+      img.remove();
+      cv.classList.add('nocover');
+      cv.append(el('span', 'cv-t', b.title), el('span', 'cv-a', b.author));
+    }, { once: true });
     cv.append(img);
     if (p != null && p > 0.01 && p < 0.995) {
       const bar = el('div', 'bar');
@@ -162,9 +205,11 @@ async function main() {
       cv.append(bar);
     }
     if (onPhone.has(b.slug)) cv.append(el('span', 'off', SAVED));
+    if (!b.ready) cell.classList.add('soon');
 
     cell.append(cv, el('div', 't', b.title), el('div', 'a', b.author));
     cell.dataset.find = `${b.title} ${b.author}`.toLowerCase();
+    cell.dataset.saved = onPhone.has(b.slug) ? '1' : '';
     cell.onclick = () => openBook(b.slug);
     frag.append(cell);
   }
@@ -197,6 +242,7 @@ async function main() {
     cv.append(img);
     cell.append(cv, el('div', 't', b.title), el('div', 'a', b.author));
     cell.dataset.find = `${b.title} ${b.author}`.toLowerCase();
+    cell.dataset.saved = onPhone.has(b.slug) ? '1' : '';
     cell.onclick = () => openBook(b.slug);
     pg.append(cell);
   }
