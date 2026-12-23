@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/apology/1.mp3",
-      "seconds": 3744
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/apology/1.mp3",
+      "seconds": 3744,
+      "text": "text/1.txt"
     }
   ],
   "about": "Socrates on trial for his life, answering the charges in plain words. Plato's account of the defence that cost him everything."
