@@ -1,0 +1,15 @@
+{
+  "slug": "the-cask-of-amontillado",
+  "title": "The Cask of Amontillado",
+  "author": "Edgar Allan Poe",
+  "category": "",
+  "cover": "../../../library/covers/the-cask-of-amontillado.jpg",
+  "chapters": [
+    {
+      "title": "Complete reading",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-cask-of-amontillado/1.mp3",
+      "seconds": 913
+    }
+  ],
+  "about": "Montresor has borne a thousand injuries from Fortunato, and tonight he invites him down into the wine cellar. Poe's shortest, coldest revenge story."
+}
