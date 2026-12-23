@@ -568,6 +568,7 @@ audio.addEventListener('timeupdate', () => {
   position = audio.currentTime;
   paintProgress(position);
   syncCue(position);
+  syncPositionState();
   // every few seconds is plenty; this runs several times a second
   if (Math.abs(position - rememberedAt) >= 5) { rememberedAt = position; remember(); }
   sleepTick();
@@ -682,12 +683,23 @@ $('nextUp').onclick = () => {
 function mediaSession() {
   if (!('mediaSession' in navigator)) return;
   const ms = navigator.mediaSession;
-  ms.metadata = new MediaMetadata({
-    title: book.title,
-    artist: book.author || 'Waqt',
-    album: 'Waqt',
-    artwork: [{ src: $('cover').src, sizes: '512x512', type: 'image/jpeg' }],
-  });
+  // the cover is whatever size it really is; claiming a size it is not makes some
+  // lock screens draw it cropped
+  const paintMeta = () => {
+    const img = $('cover');
+    const art = img && img.isConnected && img.naturalWidth
+      ? [{ src: img.src, sizes: `${img.naturalWidth}x${img.naturalHeight}`, type: 'image/jpeg' }]
+      : null;
+    try {
+      ms.metadata = new MediaMetadata(Object.assign(
+        { title: book.title, artist: book.author || 'Waqt', album: 'Waqt' },
+        art ? { artwork: art } : {}
+      ));
+    } catch {}
+  };
+  paintMeta();
+  const coverEl = $('cover');
+  if (coverEl) coverEl.addEventListener('load', paintMeta);
   const set = (a, h) => { try { ms.setActionHandler(a, h); } catch {} };
   set('play', () => startAudio());
   set('pause', () => audio.pause());
@@ -695,6 +707,24 @@ function mediaSession() {
   set('seekforward', () => seek(position + 30));
   set('previoustrack', () => { if (chapter > 0) loadChapter(chapter - 1, 0, true); else seek(0); });
   set('nexttrack', () => { if (chapter < book.chapters.length - 1) loadChapter(chapter + 1, 0, true); });
+  syncPositionState();
+}
+
+// The lock screen draws its own scrubber from these numbers. Without them it does
+// not know how long the chapter is or how far the voice has got, and the bar he
+// reaches for with the screen off is empty.
+function syncPositionState() {
+  const ms = navigator.mediaSession;
+  if (!ms || !ms.setPositionState) return;
+  const d = duration();
+  if (!isFinite(d) || d <= 0) return;
+  try {
+    ms.setPositionState({
+      duration: d,
+      playbackRate: audio.playbackRate || 1,
+      position: Math.min(Math.max(position, 0), d),
+    });
+  } catch {}
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
