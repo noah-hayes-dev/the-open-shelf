@@ -343,8 +343,8 @@ function paintSave() {
   $('saveLabel').textContent = on ? 'Saved on this phone' : 'Save to this phone';
 }
 
-async function saveBook() {
-  if (!book || isSaved(book.slug)) return;
+// the files that belong to this book, so a save or a removal touches all of them
+function bookFiles() {
   const files = [];
   for (const c of book.chapters) {
     if (c.audio) files.push(c.audio);
@@ -352,6 +352,62 @@ async function saveBook() {
     if (c.cues) files.push(c.cues);
   }
   files.push(book.cover || 'cover.jpg');
+  return files;
+}
+
+// the phone can fill up, and a book he has finished is the first thing worth
+// letting go of. Removing it leaves the book in the library.
+function removeSheet() {
+  if (document.querySelector('.sheet')) { closeSheet(); return; }
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  scrim.onclick = closeSheet;
+  const sh = document.createElement('div');
+  sh.className = 'sheet';
+  sh.innerHTML = '<div class="grab"></div>';
+
+  const t = document.createElement('div');
+  t.className = 'sheettitle';
+  t.textContent = 'On this phone';
+  const sub = document.createElement('div');
+  sub.className = 'sheetsub';
+  sub.textContent = 'Removing it frees the space. The book stays in the library, and saving it again is one tap.';
+  const rm = document.createElement('button');
+  rm.type = 'button';
+  rm.className = 'sheetrow danger';
+  rm.innerHTML = '<span>Remove from this phone</span>';
+  rm.onclick = () => { closeSheet(); unsaveBook(); };
+  const keep = document.createElement('button');
+  keep.type = 'button';
+  keep.className = 'sheetrow';
+  keep.innerHTML = '<span>Keep it</span>';
+  keep.onclick = closeSheet;
+
+  sh.append(t, sub, rm, keep);
+  document.body.append(scrim, sh);
+}
+
+async function unsaveBook() {
+  if (!book) return;
+  const slug = book.slug;
+  const files = bookFiles();
+  // the button answers at once; the files come off the phone in the background,
+  // because a storage call should never leave him looking at a dead tap
+  localStorage.setItem(SAVED_KEY, JSON.stringify(savedList().filter(x => x !== slug)));
+  paintSave();
+  say('Removed from this phone.', true);
+  try {
+    const cache = await caches.open('waqt-books-v1');
+    for (const f of files) { try { await cache.delete(src(f)); } catch {} }
+  } catch {}
+}
+
+async function saveBook() {
+  if (!book || isSaved(book.slug)) return;
+  // nothing to save with no signal, and the tap should say so rather than
+  // counting twelve failures
+  if (navigator.onLine === false) { say('No connection. Saving needs the signal once.', true); return; }
+  const files = bookFiles();
 
   try {
     const cache = await caches.open('waqt-books-v1');
@@ -389,6 +445,13 @@ async function main() {
   document.title = `${book.title} · Waqt`;
   $('hTitle').textContent = book.title;
   const cover = $('cover');
+  // the address is set last, so a failure the browser already knows about cannot
+  // land before anyone is listening for it
+  cover.addEventListener('error', () => {
+    const art = document.querySelector('.art');
+    cover.remove();
+    if (art) { art.classList.add('nocover'); art.textContent = book.title; }
+  });
   cover.src = book.cover ? src(book.cover) : `${BOOK}/cover.jpg`;
   $('atmos').style.backgroundImage = `url("${cover.src}")`;
 
@@ -458,7 +521,7 @@ $('back15').onclick = () => seek(position - 15);
 $('fwd30').onclick = () => seek(position + 30);
 $('chaptersBtn').onclick = chaptersSheet;
 $('backBtn').onclick = () => { if (history.length > 1) history.back(); else location.href = './index.html'; };
-$('saveBtn').onclick = saveBook;
+$('saveBtn').onclick = () => (book && isSaved(book.slug) ? removeSheet() : saveBook());
 
 // With the screen off, the lock screen is the only place the controls can be.
 // It gets the book, the cover and the same three things the player does.
