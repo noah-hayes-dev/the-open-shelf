@@ -178,7 +178,7 @@ async function main() {
   // ---- grid ----
   const grid = document.getElementById('grid');
   const frag = document.createDocumentFragment();
-  for (const b of books) {
+  books.forEach((b, i) => {
     const p = progressOf(b);
     const cell = el('button', 'book');
     cell.type = 'button';
@@ -186,16 +186,23 @@ async function main() {
 
     const cv = el('div', 'cv');
     const img = el('img');
-    img.src = b.cover;
     img.alt = '';
-    img.loading = 'lazy';
-    // a cover that cannot be fetched becomes a plain card with the book on it,
-    // rather than a broken picture
+    // the first screenful is fetched at once: nothing above the fold should wait
+    // on a lazy-loading decision
+    img.loading = i < 6 ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    // one quiet retry, then a plain card with the book on it, so a dropped
+    // request never leaves a hole in the shelf
+    let tried = 0;
     img.addEventListener('error', () => {
+      if (tried++ === 0) { img.src = `${b.cover}?again=1`; return; }
       img.remove();
       cv.classList.add('nocover');
       cv.append(el('span', 'cv-t', b.title), el('span', 'cv-a', b.author));
-    }, { once: true });
+    });
+    // the listener goes on before the address, so a failure the browser already
+    // knows about cannot land before anyone is listening for it
+    img.src = b.cover;
     cv.append(img);
     if (p != null && p > 0.01 && p < 0.995) {
       const bar = el('div', 'bar');
@@ -212,7 +219,7 @@ async function main() {
     cell.dataset.saved = onPhone.has(b.slug) ? '1' : '';
     cell.onclick = () => openBook(b.slug);
     frag.append(cell);
-  }
+  });
   grid.append(frag);
 
   // ---- his own books, only when the private file is part of this build ----
