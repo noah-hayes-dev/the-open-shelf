@@ -127,3 +127,47 @@ the per-file form and keep the warning.
 The outer failure is named too: if opening the cache itself is refused, as it is
 when storage is blocked, the worker warns with the error instead of ending in a
 silent empty cache.
+
+## Checking the deployed app
+
+These are the checks that found tonight's faults, written as commands so they can
+be run again without re-deriving them. They test the site that is actually served,
+not the working copy: a clone that matches main proves nothing about the deploy.
+
+**Files against the live site.** Fetch what the site serves and diff it with the
+tree you are about to change:
+
+    for f in index.html shelf.css shelf.js player.html player.css player.js sw.js books.json; do
+      curl -s -o /tmp/live-$f "https://noah-hayes-dev.github.io/the-open-shelf/shelf/$f"
+      diff -q /tmp/live-$f shelf/$f && echo "$f same"
+    done
+
+**Covers.** Every catalogue cover, the small one and the full one, must return 200.
+
+**Cues and the countdown.** Load the player at a known second and read the DOM.
+The countdown is (length - t) / speed, and the length must come from the book.json
+the app reads, not from a file lying around:
+
+    chrome --headless=new --virtual-time-budget=20000 --dump-dom \
+      ".../shelf/player.html?book=books/the-raven&t=200"
+    # expect 73 cue spans, one with class "s on", tLeft -3:24 on a 404 second book
+
+**The sheet.** Add &sheet=1 to open it without a click; expect the chapter rows,
+then Sleep timer, then Speed.
+
+**Offline after one visit.** Load the shelf once with a fresh profile, then load it
+again with the host pointed at a dead address. The shelf must still list 52 books:
+
+    chrome --headless=new --user-data-dir=/tmp/p --dump-dom ".../shelf/"
+    chrome --headless=new --user-data-dir=/tmp/p \
+      --host-resolver-rules="MAP host 127.0.0.1:9" --dump-dom ".../shelf/"
+
+**A missing file must not empty the precache.** Delete a file the worker lists,
+load once, and read the cache: it should hold everything except that file, and the
+console should name it.
+
+Two traps worth knowing. Give a headless render 24 seconds or more before taking a
+screenshot: before the fonts land the page draws in the fallback face, the line
+breaks differ, and an early screenshot shows a reading view no one will ever see.
+And check a number in the state he meets it in: a countdown measured while a book
+is playing proves nothing about a book he has opened and not started.
