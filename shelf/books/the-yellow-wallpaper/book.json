@@ -1,0 +1,15 @@
+{
+  "slug": "the-yellow-wallpaper",
+  "title": "The Yellow Wallpaper",
+  "author": "Charlotte Perkins Gilman",
+  "category": "",
+  "cover": "../../../library/covers/the-yellow-wallpaper.jpg",
+  "chapters": [
+    {
+      "title": "Complete reading",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-yellow-wallpaper/1.mp3",
+      "seconds": 2297
+    }
+  ],
+  "about": "A woman is confined to an upstairs room for a \"rest cure\" and starts to see someone moving behind the wallpaper. A short story that reads like a diary going wrong."
+}
