@@ -135,8 +135,12 @@ function paintProgress(t) {
   $('fill').style.width = `${r * 100}%`;
   $('knob').style.left = `${r * 100}%`;
   $('tNow').textContent = fmt(t);
-  $('tLeft').textContent = d ? `-${fmt(d - t)}` : '';
-  $('chLeft').textContent = d ? `${Math.max(0, Math.round((d - t) / 60))} min left` : '';
+  // the times on this row are his time, not the recording's: at 1.5x the twenty
+  // nine minutes of recording left are nineteen minutes of listening
+  const rate = (audio.playbackRate || speed || 1);
+  const rest = (d - t) / rate;
+  $('tLeft').textContent = d ? `-${fmt(rest)}` : '';
+  $('chLeft').textContent = d ? `${Math.max(0, Math.ceil(rest / 60))} min left` : '';
   paintTrack(t);
 }
 
