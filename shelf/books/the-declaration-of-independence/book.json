@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/the-declaration-of-independence/1.mp3",
-      "seconds": 564
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-declaration-of-independence/1.mp3",
+      "seconds": 564,
+      "text": "text/1.txt"
     }
   ],
   "about": "The 1776 text in full: the grievances against the king and the sentence about equal creation. Under five thousand words, and worth reading rather than quoting."
