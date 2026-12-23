@@ -162,6 +162,8 @@ function startAudio() {
     audio.src = src(c.audio);
   }
   const go = () => {
+    // a new source resets the rate, so it is set again every time a chapter starts
+    try { audio.playbackRate = speed; } catch {}
     try { audio.currentTime = position; } catch {}
     audio.play().then(() => say('')).catch(() => say(NO_SIGNAL));
   };
@@ -269,6 +271,16 @@ let sleepAt = 0;
 // you want when you fall asleep to a book and do not know how long you will last
 const SLEEP_STEPS = [0, 15, 30, 45, 'chapter'];
 let sleepPick = 0;
+
+// The voice is the speed it was made at; this only changes how fast it is played
+// back, and the cues follow the recording, so the words stay with the voice at any
+// speed. It is remembered, because a listener who likes 1.25 wants it next time.
+const SPEEDS = [0.9, 1, 1.25, 1.5, 1.75, 2];
+const speedStore = () => {
+  const v = parseFloat(localStorage.getItem('waqt.speed'));
+  return SPEEDS.indexOf(v) >= 0 ? v : 1;
+};
+let speed = speedStore();
 const sleepLabel = () => (sleepPick === 'chapter' ? 'End of chapter' : sleepPick ? `${sleepPick} minutes` : 'Off');
 
 function sleepTick() {
@@ -310,6 +322,23 @@ function chaptersSheet() {
     paint();
   };
   sh.append(sleep);
+
+  const rate = document.createElement('button');
+  rate.type = 'button';
+  rate.className = 'sheetrow' + (speed !== 1 ? ' on' : '');
+  const paintRate = () => { rate.innerHTML = `<span>Speed</span><span class="m">${speed}x</span>`; };
+  paintRate();
+  rate.onclick = () => {
+    const i = SPEEDS.indexOf(speed);
+    speed = SPEEDS[(i + 1) % SPEEDS.length];
+    try { localStorage.setItem('waqt.speed', String(speed)); } catch {}
+    try { audio.playbackRate = speed; } catch {}
+    rate.classList.toggle('on', speed !== 1);
+    paintRate();
+    syncPositionState();
+  };
+  sh.append(rate);
+
   document.body.append(scrim, sh);
 }
 
