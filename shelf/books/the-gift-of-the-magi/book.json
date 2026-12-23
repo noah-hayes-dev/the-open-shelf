@@ -7,7 +7,7 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-gift-of-the-magi/1.mp3",
+      "audio": "../../../audio/the-gift-of-the-magi/1.mp3",
       "seconds": 746
     }
   ],
