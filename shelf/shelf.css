@@ -215,3 +215,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 .mine .shelf-head .count{font-size:12.5px;color:#8a8072;font-variant-numeric:tabular-nums}
 .mine .grid{padding:0 12px}
+
+/* a narrow phone: the continue card keeps the author and the time left on one
+   line instead of cutting the words off after the minutes */
+@media (max-width:380px){
+  .continue{margin:0 12px 18px;width:calc(100% - 24px);gap:11px;padding:11px}
+  .c-cover{width:50px;height:75px}
+  .c-play{width:42px;height:42px}
+  .c-title{font-size:15.5px}
+  .c-meta{font-size:12px}
+}
