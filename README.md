@@ -1,4 +1,4 @@
-# The Open Shelf
+# Waqt
 
 Free public-domain books, read in the browser, with a recording on every book we can find one for.
 

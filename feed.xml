@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
-    <title>The Open Shelf</title>
+    <title>Waqt</title>
     <link>https://noah-hayes-dev.github.io/the-open-shelf/</link>
     <atom:link href="https://noah-hayes-dev.github.io/the-open-shelf/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>The Open Shelf is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</description>
+    <description>Waqt is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</description>
     <language>en</language>
-    <itunes:author>The Open Shelf</itunes:author>
+    <itunes:author>Waqt</itunes:author>
     <itunes:image href="https://noah-hayes-dev.github.io/the-open-shelf/assets/cover-3000.jpg"/>
-    <itunes:summary>The Open Shelf is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</itunes:summary>
+    <itunes:summary>Waqt is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</itunes:summary>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <podcast:guid>795e82d9-0d1a-5d8c-a06b-973b10482305</podcast:guid>
