@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/the-fall-of-the-house-of-usher/1.mp3",
-      "seconds": 2646
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-fall-of-the-house-of-usher/1.mp3",
+      "seconds": 2646,
+      "text": "text/1.txt"
     }
   ],
   "about": "A visitor spends a week in a decaying mansion with a friend who cannot bear light or sound, and a sister who is very ill. Poe at his most claustrophobic."
