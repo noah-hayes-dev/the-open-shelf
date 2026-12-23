@@ -1,0 +1,15 @@
+{
+  "slug": "the-fall-of-the-house-of-usher",
+  "title": "The Fall of the House of Usher",
+  "author": "Edgar Allan Poe",
+  "category": "",
+  "cover": "../../../library/covers/the-fall-of-the-house-of-usher.jpg",
+  "chapters": [
+    {
+      "title": "Complete reading",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-fall-of-the-house-of-usher/1.mp3",
+      "seconds": 2646
+    }
+  ],
+  "about": "A visitor spends a week in a decaying mansion with a friend who cannot bear light or sound, and a sister who is very ill. Poe at his most claustrophobic."
+}
