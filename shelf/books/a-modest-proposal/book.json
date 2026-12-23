@@ -1,0 +1,15 @@
+{
+  "slug": "a-modest-proposal",
+  "title": "A Modest Proposal",
+  "author": "Jonathan Swift",
+  "category": "",
+  "cover": "../../../library/covers/a-modest-proposal.jpg",
+  "chapters": [
+    {
+      "title": "Complete reading",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/a-modest-proposal/1.mp3",
+      "seconds": 1231
+    }
+  ],
+  "about": "Swift's proposal that the poor of Ireland sell their children as food, written in the calm voice of a man doing arithmetic. The most savage joke in English."
+}
