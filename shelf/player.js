@@ -200,6 +200,18 @@ function loadChapter(i, at = 0, play = false) {
   const cueSrc = q.get('cues') || c.cues;
   const cueUrl = q.get('cues') ? cueSrc : src(cueSrc || '');
 
+  // the timing can travel inside book.json, so a book is one file to ship and
+  // one file to save
+  if (Array.isArray(cueSrc)) {
+    cues = cueSrc.map((x, i) => ({ start: x.s, end: x.e, text: x.t, p: i }));
+    paintWords();
+    active = -1;
+    paintProgress(position);
+    syncCue(position);
+    if (play) startAudio();
+    return Promise.resolve();
+  }
+
   // a recording with no words yet: the cover gets the room, and nothing
   // pretends to be the sentence being spoken
   if (!cueSrc && !c.text) {
