@@ -1,0 +1,15 @@
+{
+  "slug": "the-gift-of-the-magi",
+  "title": "The Gift of the Magi",
+  "author": "O. Henry",
+  "category": "",
+  "cover": "../../../library/covers/the-gift-of-the-magi.jpg",
+  "chapters": [
+    {
+      "title": "Complete reading",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-gift-of-the-magi/1.mp3",
+      "seconds": 746
+    }
+  ],
+  "about": "A young couple with no money each sell the one thing they own to buy the other a Christmas present. Five minutes long, and the ending still lands."
+}
