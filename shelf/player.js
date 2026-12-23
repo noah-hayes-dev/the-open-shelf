@@ -161,11 +161,24 @@ function startAudio() {
   }
   const go = () => {
     try { audio.currentTime = position; } catch {}
-    audio.play().catch(() => {});
+    audio.play().then(() => say('')).catch(() => say(NO_SIGNAL));
   };
   if (audio.readyState >= 1) go();
   else audio.addEventListener('loadedmetadata', go, { once: true });
 }
+
+// When something cannot play, say why in words a person can act on, and stop
+// leaving him tapping a button that does nothing.
+function say(msg, plain) {
+  const el = $('say');
+  if (!msg) { el.hidden = true; el.textContent = ''; return; }
+  if (el.textContent === msg && !el.hidden) return;
+  el.textContent = msg;
+  el.classList.toggle('plain', !!plain);
+  el.hidden = false;
+}
+
+const NO_SIGNAL = 'No connection, and this one is not on the phone yet.';
 
 function setPlayIcon(playing) {
   $('playIcon').outerHTML = playing
@@ -235,6 +248,22 @@ function closeSheet() {
   if (c) c.remove();
 }
 
+// A timer for listening in the dark: the book stops on its own and the phone
+// goes quiet, without him having to find the screen again.
+let sleepAt = 0;
+const SLEEP_STEPS = [0, 15, 30, 45];
+let sleepPick = 0;
+const sleepLabel = () => (sleepPick ? `${sleepPick} minutes` : 'Off');
+
+function sleepTick() {
+  if (!sleepAt) return;
+  if (Date.now() >= sleepAt) {
+    sleepAt = 0; sleepPick = 0;
+    audio.pause();
+    say('The sleep timer stopped the book.', true);
+  }
+}
+
 function chaptersSheet() {
   if (document.querySelector('.sheet')) { closeSheet(); return; }
   const scrim = document.createElement('div');
@@ -251,6 +280,20 @@ function chaptersSheet() {
     b.onclick = () => { closeSheet(); loadChapter(i, 0, true); };
     sh.append(b);
   });
+
+  const sleep = document.createElement('button');
+  sleep.type = 'button';
+  sleep.className = 'sheetrow sleep' + (sleepPick ? ' on' : '');
+  const paint = () => { sleep.innerHTML = `<span>Sleep timer</span><span class="m">${sleepLabel()}</span>`; };
+  paint();
+  sleep.onclick = () => {
+    const i = SLEEP_STEPS.indexOf(sleepPick);
+    sleepPick = SLEEP_STEPS[(i + 1) % SLEEP_STEPS.length];
+    sleepAt = sleepPick ? Date.now() + sleepPick * 60000 : 0;
+    sleep.classList.toggle('on', !!sleepPick);
+    paint();
+  };
+  sh.append(sleep);
   document.body.append(scrim, sh);
 }
 
@@ -363,7 +406,10 @@ audio.addEventListener('timeupdate', () => {
   syncCue(position);
   // every few seconds is plenty; this runs several times a second
   if (Math.abs(position - rememberedAt) >= 5) { rememberedAt = position; remember(); }
+  sleepTick();
 });
+audio.addEventListener('playing', () => say(''));
+audio.addEventListener('error', () => { if (audio.src) say(NO_SIGNAL); });
 audio.addEventListener('play', () => {
   setPlayIcon(true);
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
