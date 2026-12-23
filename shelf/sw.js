@@ -31,7 +31,7 @@ self.addEventListener('install', (e) => {
       const results = await Promise.allSettled(SHELL_FILES.map(f => c.add(f)));
       const missed = SHELL_FILES.filter((f, i) => results[i].status === 'rejected');
       if (missed.length) console.warn('waqt: precache missed ' + missed.join(', '));
-    }).catch(() => {})
+    }).catch(err => console.warn('waqt: precache failed', err))
   );
   self.skipWaiting();
 });
