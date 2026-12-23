@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/the-raven/1.mp3",
-      "seconds": 404
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-raven/1.mp3",
+      "seconds": 404,
+      "text": "text/1.txt"
     }
   ],
   "about": "A man grieving Lenore at midnight is visited by a bird that says one word. The most recited poem in American English."
