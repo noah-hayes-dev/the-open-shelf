@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/the-yellow-wallpaper/1.mp3",
-      "seconds": 2297
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-yellow-wallpaper/1.mp3",
+      "seconds": 2297,
+      "text": "text/1.txt"
     }
   ],
   "about": "A woman is confined to an upstairs room for a \"rest cure\" and starts to see someone moving behind the wallpaper. A short story that reads like a diary going wrong."
