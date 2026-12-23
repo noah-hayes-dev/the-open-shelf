@@ -103,6 +103,27 @@ branch, and committed here as ordinary new files. The upload form set that
 commit's message ("Add files via upload") before it could be changed, which is
 why the provenance is written down here instead.
 
-The precache now adds its files one at a time and prints by name anything it
-missed, so a file going missing costs that file only and is a finding rather than
-a silence.
+That is also how the precache fault was found; the section below has the
+measurement.
+
+## The precache must not be addAll
+
+The service worker precaches the shell on install. That list has to be filed one
+file at a time: `cache.addAll` is all or nothing, so a single missing file leaves
+the cache **empty** and says nothing, which is a working-looking install and a
+cold first open with no signal that finds nothing.
+
+Measured, with the two font files missing from the deployed tree, which is how
+the fault was found:
+
+- `addAll` over the whole list: `waqt-shell-v1` exists and holds **0 entries**.
+- one `cache.add` per file: **11 entries**, every file except the two fonts, and
+  the worker names the two it could not fetch.
+
+So a miss costs that file and nothing else, and the next missing file is a
+finding in the console rather than a mystery. If the list is ever edited, keep
+the per-file form and keep the warning.
+
+The outer failure is named too: if opening the cache itself is refused, as it is
+when storage is blocked, the worker warns with the error instead of ending in a
+silent empty cache.
