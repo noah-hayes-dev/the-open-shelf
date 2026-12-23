@@ -93,7 +93,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .words{
   flex:1;min-height:96px;position:relative;overflow:hidden;
   margin-top:10px;
+  /* the fades are measured against the band they sit in, never a fixed number of
+     pixels: on a short phone a 34/84 fade covered the whole band and left the
+     spoken sentence pale behind it */
+  --fade-top:clamp(14px,10%,34px);
+  --fade-bot:clamp(20px,25%,84px);
 }
+.words.manual{--fade-bot:clamp(20px,26%,88px)}
 /* a short phone: tighter controls, so the reading view keeps its room */
 @media (max-height:700px){
   .art{padding:6px 0 4px}
@@ -106,8 +112,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 .words .fades{
   position:absolute;inset:0;z-index:3;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(251,251,250,.99) 0,rgba(251,251,250,0) 34px),
-             linear-gradient(to top,var(--bg) 0,var(--bg) 16px,rgba(251,251,250,.92) 46px,rgba(251,251,250,0) 84px);
+  background:linear-gradient(to bottom,rgba(251,251,250,.99) 0,rgba(251,251,250,0) var(--fade-top)),
+             linear-gradient(to top,var(--bg) 0,var(--bg) calc(var(--fade-bot)*.19),rgba(251,251,250,.92) calc(var(--fade-bot)*.55),rgba(251,251,250,0) var(--fade-bot));
 }
 /* the words scroll inside this, so the soft edges above and below stay put */
 .scroll{position:absolute;inset:0;overflow:hidden;padding:9px 26px 0}
@@ -239,8 +245,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .words.manual .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px}
 .words.manual p{color:rgba(16,22,26,.78)}
 .words.manual .fades{
-  background:linear-gradient(to bottom,rgba(251,251,250,.99) 0,rgba(251,251,250,0) 34px),
-             linear-gradient(to top,var(--bg) 0,var(--bg) 20px,rgba(251,251,250,.9) 48px,rgba(251,251,250,0) 88px);
+  background:linear-gradient(to bottom,rgba(251,251,250,.99) 0,rgba(251,251,250,0) var(--fade-top)),
+             linear-gradient(to top,var(--bg) 0,var(--bg) calc(var(--fade-bot)*.22),rgba(251,251,250,.9) calc(var(--fade-bot)*.55),rgba(251,251,250,0) var(--fade-bot));
 }
 
 .scrim{position:fixed;inset:0;z-index:15;background:rgba(16,22,26,.26);animation:fade .18s ease}
@@ -249,3 +255,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @keyframes rise{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .words.manual .inner{padding-bottom:44px}
+
+/* a short band cannot carry a tall fade: at 360x640 the band is about 111 points,
+   so the fades shrink with it and the spoken line stays clear of both */
+@media (max-height:700px){
+  .words{--fade-top:12px;--fade-bot:14px}
+  .words.manual{--fade-bot:16px}
+}
