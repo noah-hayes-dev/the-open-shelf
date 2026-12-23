@@ -24,9 +24,16 @@ function minutes(dur) {
   return (parseInt(m[1] || '0', 10) * 60) + parseInt(m[2] || '0', 10);
 }
 
+// how long he has left to listen, not how long the recording runs: at 1.5x the
+// last twenty minutes of a book are thirteen of his
+function speed() {
+  const v = parseFloat(localStorage.getItem('waqt.speed'));
+  return v > 0 ? v : 1;
+}
+
 function left(dur, progress) {
   const total = minutes(dur);
-  const rem = Math.max(0, Math.round(total * (1 - (progress || 0))));
+  const rem = Math.max(0, Math.round((total * (1 - (progress || 0))) / speed()));
   if (rem >= 60) return `${Math.floor(rem / 60)}h ${String(rem % 60).padStart(2, '0')}m left`;
   return `${rem}m left`;
 }
