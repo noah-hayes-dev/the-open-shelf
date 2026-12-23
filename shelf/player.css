@@ -79,6 +79,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   width:152px;height:228px;object-fit:cover;border-radius:12px;
   box-shadow:0 2px 5px rgba(16,22,26,.18), 0 18px 34px -18px rgba(16,22,26,.6);
 }
+/* no cover to show: the title carries the space instead of a broken picture */
+.art.nocover{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:Georgia,'Times New Roman',serif;font-size:19px;line-height:1.3;
+  color:var(--ink);padding:14px 30px 10px;
+}
 
 /* ---------- the words ---------- */
 .words{
@@ -170,6 +176,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sheetrow .m{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
 .sheetrow.on{color:var(--accent);font-weight:600}
 .sheetrow.sleep{margin-top:6px;border-top:1px solid var(--line)}
+.sheettitle{padding:2px 6px 0;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.sheetsub{padding:4px 6px 10px;font-size:13px;line-height:1.45;color:var(--muted)}
+.sheetrow.danger{color:#a3352b}
 
 /* a recording with no words yet: the cover takes the room instead */
 .words.bare{display:flex;align-items:center;justify-content:center}
