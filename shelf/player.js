@@ -1,0 +1,402 @@
+// Waqt player. Plays a book folder and follows the timing that ships with it.
+// Nothing here transcribes audio: the cue file is the only source of word timing.
+// A private book is played by exactly this code; only who can see it differs.
+
+const q = new URLSearchParams(location.search);
+const BOOK = (q.get('book') || 'demo/bartleby').replace(/\/+$/, '');
+const START_AT = parseFloat(q.get('t') || '0') || 0;
+const AUTOPLAY = q.get('play') === '1';
+
+const $ = (id) => document.getElementById(id);
+const audio = $('audio');
+const words = $('words');
+const inner = $('inner');
+
+let book = null;
+let cues = [];
+let spans = [];
+let active = -1;
+let chapter = 0;
+let position = 0;   // where we are, in seconds, whether or not audio has loaded yet
+
+const fmt = (s) => {
+  if (!isFinite(s) || s < 0) s = 0;
+  s = Math.floor(s);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`;
+};
+
+const secs = (t) => {
+  const [h, m, s] = t.replace(',', '.').split(':');
+  return (+h) * 3600 + (+m) * 60 + parseFloat(s);
+};
+
+const duration = () =>
+  audio.duration || (book && book.chapters[chapter] && book.chapters[chapter].seconds) || 0;
+
+function parseVTT(text) {
+  const out = [];
+  for (const block of text.replace(/\r/g, '').split(/\n{2,}/)) {
+    const lines = block.split('\n').filter(Boolean);
+    if (!lines.length) continue;
+    const ti = lines.findIndex(l => l.includes('-->'));
+    if (ti < 0) continue;
+    const [a, b] = lines[ti].split('-->').map(s => s.trim().split(/\s+/)[0]);
+    const id = ti > 0 ? lines[0] : '';
+    const m = /^p(\d+)/.exec(id);
+    out.push({
+      start: secs(a),
+      end: secs(b),
+      text: lines.slice(ti + 1).join(' ').trim(),
+      p: m ? +m[1] : out.length,
+    });
+  }
+  return out;
+}
+
+function paintWords() {
+  inner.innerHTML = '';
+  spans = [];
+  words.classList.remove('manual');
+  inner.style.transform = '';
+  let p = null, n = -1;
+  for (const c of cues) {
+    if (c.p !== n) { p = document.createElement('p'); inner.append(p); n = c.p; }
+    const s = document.createElement('span');
+    s.className = 's';
+    s.textContent = c.text + ' ';
+    p.append(s);
+    spans.push(s);
+  }
+}
+
+// No cue file yet: show the words, and do not pretend to know where the voice is.
+function paintText(text) {
+  inner.innerHTML = '';
+  spans = [];
+  active = -1;
+  words.classList.add('manual');
+  inner.style.transform = '';
+  for (const para of text.split(/\n\s*\n/)) {
+    const t = para.trim();
+    if (!t) continue;
+    const p = document.createElement('p');
+    p.textContent = t;
+    inner.append(p);
+  }
+}
+
+function setActive(i) {
+  if (i === active) return;
+  const first = active === -1;
+  if (spans[active]) spans[active].className = 's done';
+  active = i;
+  const s = spans[i];
+  if (!s) return;
+  s.className = 's on';
+  const h = words.clientHeight;
+  let y = s.offsetTop - h * 0.34;
+  const max = Math.max(0, inner.scrollHeight - h + 28);
+  y = Math.max(0, Math.min(y, max));
+  if (first) {
+    // the first placement is where we already are, so it must not slide
+    inner.style.transition = 'none';
+    inner.style.transform = `translateY(${-y}px)`;
+    requestAnimationFrame(() => { inner.style.transition = ''; });
+  } else {
+    inner.style.transform = `translateY(${-y}px)`;
+  }
+}
+
+function reflow() {
+  const i = active;
+  active = -1;
+  setActive(i);
+}
+
+function cueAt(t) {
+  let lo = 0, hi = cues.length - 1, best = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (cues[mid].start <= t) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+  }
+  return best;
+}
+
+function paintProgress(t) {
+  if (t == null) t = position;
+  const d = duration();
+  const r = d ? Math.min(1, t / d) : 0;
+  $('fill').style.width = `${r * 100}%`;
+  $('knob').style.left = `${r * 100}%`;
+  $('tNow').textContent = fmt(t);
+  $('tLeft').textContent = d ? `-${fmt(d - t)}` : '';
+  $('chLeft').textContent = d ? `${Math.max(0, Math.round((d - t) / 60))} min left` : '';
+}
+
+function syncCue(t) {
+  if (t == null) t = position;
+  const i = cueAt(t);
+  if (i >= 0) setActive(i);
+}
+
+function seek(t) {
+  position = Math.max(0, Math.min(t, duration() || t));
+  if (audio.src && audio.readyState >= 1) {
+    try { audio.currentTime = position; } catch {}
+  }
+  paintProgress(position);
+  syncCue(position);
+}
+
+function startAudio() {
+  const c = book.chapters[chapter];
+  if (audio.dataset.ch !== String(chapter)) {
+    audio.dataset.ch = String(chapter);
+    audio.src = `${BOOK}/${c.audio}`;
+  }
+  const go = () => {
+    try { audio.currentTime = position; } catch {}
+    audio.play().catch(() => {});
+  };
+  if (audio.readyState >= 1) go();
+  else audio.addEventListener('loadedmetadata', go, { once: true });
+}
+
+function setPlayIcon(playing) {
+  $('playIcon').outerHTML = playing
+    ? '<svg id="playIcon" viewBox="0 0 24 24" width="26" height="26" fill="#fff"><rect x="7" y="5.5" width="3.6" height="13" rx="1.2"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1.2"/></svg>'
+    : '<svg id="playIcon" viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M8.4 5.3c0-.8.9-1.3 1.6-.9l9 6.1c.6.4.6 1.3 0 1.7l-9 6.1c-.7.4-1.6-.1-1.6-.9V5.3Z"/></svg>';
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+
+let started = false;
+function loadChapter(i, at = 0, play = false) {
+  if (started && book && chapter !== i) remember();
+  chapter = i;
+  const c = book.chapters[i];
+  $('chName').textContent = c.title;
+  position = at || 0;
+  audio.dataset.ch = '';
+  const cueSrc = q.get('cues') || c.cues;
+  const cueUrl = q.get('cues') ? cueSrc : `${BOOK}/${cueSrc}`;
+
+  if (!cueSrc && c.text) {
+    return fetch(`${BOOK}/${c.text}`)
+      .then(r => (r.ok ? r.text() : ''))
+      .then(t => {
+        cues = [];
+        paintText(t);
+        paintProgress(position);
+        if (play) startAudio();
+      });
+  }
+
+  return fetch(cueSrc ? cueUrl : '')
+    .then(r => (r.ok ? r.text() : ''))
+    .then(t => {
+      cues = t ? parseVTT(t) : [];
+      paintWords();
+      active = -1;
+      paintProgress(position);
+      syncCue(position);
+      if (play) startAudio();
+    });
+}
+
+function closeSheet() {
+  const s = document.querySelector('.sheet');
+  const c = document.querySelector('.scrim');
+  if (s) s.remove();
+  if (c) c.remove();
+}
+
+function chaptersSheet() {
+  if (document.querySelector('.sheet')) { closeSheet(); return; }
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  scrim.onclick = closeSheet;
+  const sh = document.createElement('div');
+  sh.className = 'sheet';
+  sh.innerHTML = '<div class="grab"></div>';
+  book.chapters.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sheetrow' + (i === chapter ? ' on' : '');
+    b.innerHTML = `<span>${c.title}</span><span class="m">${fmt(c.seconds)}</span>`;
+    b.onclick = () => { closeSheet(); loadChapter(i, 0, true); };
+    sh.append(b);
+  });
+  document.body.append(scrim, sh);
+}
+
+const SAVED_KEY = 'waqt.saved';
+const CHECK = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#0b6b58" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
+const DOWNLOAD = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v9m0 0 3.2-3.2M12 13.5 8.8 10.3"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>';
+
+// The shelf and the player read the same small record, so the card at the top of
+// the shelf says what is true: how far he got, and which sentence to come back to.
+const STATE_KEY = 'waqt.shelf.v1';
+const shelfState = () => { try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; } };
+
+function remember() {
+  if (!book) return;
+  const chs = book.chapters || [];
+  const total = chs.reduce((n, c) => n + (c.seconds || 0), 0);
+  let before = 0;
+  for (let i = 0; i < chapter; i++) before += chs[i].seconds || 0;
+  const s = shelfState();
+  s.last = book.slug;
+  s.progress = s.progress || {};
+  s.pos = s.pos || {};
+  const frac = total ? Math.min(1, (before + position) / total) : 0;
+  if (frac > 0.005 && frac < 0.995) s.progress[book.slug] = frac;
+  else delete s.progress[book.slug];
+  s.pos[book.slug] = { c: chapter, t: Math.round(position) };
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch {}
+}
+
+const savedList = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); } catch { return []; } };
+const isSaved = (slug) => savedList().includes(slug);
+
+function paintSave() {
+  if (!book) return;
+  const on = isSaved(book.slug);
+  $('saveBtn').classList.toggle('on', on);
+  $('saveIcon').innerHTML = on ? CHECK : DOWNLOAD;
+  $('saveLabel').textContent = on ? 'Saved on this phone' : 'Save to this phone';
+}
+
+async function saveBook() {
+  if (!book || isSaved(book.slug)) return;
+  const files = [];
+  for (const c of book.chapters) {
+    if (c.audio) files.push(c.audio);
+    if (c.text) files.push(c.text);
+    if (c.cues) files.push(c.cues);
+  }
+  files.push(book.cover || 'cover.jpg');
+
+  try {
+    const cache = await caches.open('waqt-books-v1');
+    let n = 0, ok = 0;
+    for (const f of files) {
+      n++;
+      $('saveLabel').textContent = `Saving ${n} of ${files.length}`;
+      const url = `${BOOK}/${f}`;
+      // a save that was cut off picks up where it stopped
+      try { if (await cache.match(url)) { ok++; continue; } } catch {}
+      // one stalled file must not hang the whole save
+      const ctrl = new AbortController();
+      const stop = setTimeout(() => ctrl.abort(), 20000);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        if (res.ok) { await cache.put(url, res); ok++; }
+      } catch {} finally { clearTimeout(stop); }
+    }
+    $('saveBtn').dataset.count = `${ok}/${files.length}`;
+    if (ok === files.length) {
+      const l = savedList();
+      if (!l.includes(book.slug)) l.push(book.slug);
+      localStorage.setItem(SAVED_KEY, JSON.stringify(l));
+    } else {
+      // keep the button live so a tap finishes the job
+      $('saveLabel').textContent = `Saved ${ok} of ${files.length}. Tap to finish`;
+      return;
+    }
+  } catch (err) { $('saveBtn').dataset.err = String(err && err.message); }
+  paintSave();
+}
+
+async function main() {
+  book = await (await fetch(`${BOOK}/book.json`)).json();
+  document.title = `${book.title} · Waqt`;
+  $('hTitle').textContent = book.title;
+  const cover = $('cover');
+  cover.src = book.cover ? `${BOOK}/${book.cover}` : `${BOOK}/cover.jpg`;
+  $('atmos').style.backgroundImage = `url("${cover.src}")`;
+
+  // where he stopped last time, unless the link itself says where to go
+  const last = shelfState().pos && shelfState().pos[book.slug];
+  const resume = !q.get('t') && last && book.chapters[last.c]
+    ? [last.c, last.t || 0]
+    : [0, START_AT];
+  await loadChapter(resume[0], resume[1], AUTOPLAY);
+  started = true;
+  mediaSession();
+  paintSave();
+  if (q.get('sheet') === '1') chaptersSheet();
+
+  // fonts change line heights, so the scroll position is only right once they land
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(reflow);
+  window.addEventListener('resize', reflow);
+}
+
+let rememberedAt = 0;
+audio.addEventListener('timeupdate', () => {
+  position = audio.currentTime;
+  paintProgress(position);
+  syncCue(position);
+  // every few seconds is plenty; this runs several times a second
+  if (Math.abs(position - rememberedAt) >= 5) { rememberedAt = position; remember(); }
+});
+audio.addEventListener('play', () => {
+  setPlayIcon(true);
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+});
+audio.addEventListener('pause', () => {
+  setPlayIcon(false);
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  remember();
+});
+audio.addEventListener('ended', remember);
+window.addEventListener('pagehide', remember);
+document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
+
+$('play').onclick = () => (audio.paused ? startAudio() : audio.pause());
+$('back15').onclick = () => seek(position - 15);
+$('fwd30').onclick = () => seek(position + 30);
+$('chaptersBtn').onclick = chaptersSheet;
+$('backBtn').onclick = () => { if (history.length > 1) history.back(); else location.href = './index.html'; };
+$('saveBtn').onclick = saveBook;
+
+// With the screen off, the lock screen is the only place the controls can be.
+// It gets the book, the cover and the same three things the player does.
+function mediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const ms = navigator.mediaSession;
+  ms.metadata = new MediaMetadata({
+    title: book.title,
+    artist: book.author || 'Waqt',
+    album: 'Waqt',
+    artwork: [{ src: $('cover').src, sizes: '512x512', type: 'image/jpeg' }],
+  });
+  const set = (a, h) => { try { ms.setActionHandler(a, h); } catch {} };
+  set('play', () => startAudio());
+  set('pause', () => audio.pause());
+  set('seekbackward', () => seek(position - 15));
+  set('seekforward', () => seek(position + 30));
+  set('previoustrack', () => { if (chapter > 0) loadChapter(chapter - 1, 0, true); else seek(0); });
+  set('nexttrack', () => { if (chapter < book.chapters.length - 1) loadChapter(chapter + 1, 0, true); });
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+
+$('track').onclick = (e) => {
+  const r = $('track').getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  seek(p * duration());
+};
+
+words.addEventListener('click', (e) => {
+  const s = e.target.closest('.s');
+  if (!s) return;
+  const i = spans.indexOf(s);
+  if (i >= 0) seek(cues[i].start);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); audio.paused ? startAudio() : audio.pause(); }
+});
+
+main();

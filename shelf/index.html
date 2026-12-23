@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waqt</title>
+<meta name="theme-color" content="#fbfbfa">
+<meta name="description" content="Audiobooks that play with the words on screen, offline, with nothing to sign up for.">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Waqt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="./shelf.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26">
+          <rect x="0" y="0" width="24" height="24" rx="7" fill="var(--accent)"/>
+          <path d="M12 7.1C10.4 5.9 8.3 5.4 6 5.7c-.5.1-.9.5-.9 1v8.9c0 .6.5 1 1 .9 1.7-.2 3.5.2 4.9 1.1.6.4 1.4.4 2 0 1.4-.9 3.2-1.3 4.9-1.1.5.1 1-.3 1-.9V6.7c0-.5-.4-.9-.9-1-2.3-.3-4.4.2-6 1.4Z" fill="#fff"/>
+          <path d="M12 7.3v10.4" stroke="var(--accent)" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="name">Waqt</span>
+    </div>
+
+    <div class="top-actions">
+      <button class="iconbtn" id="offlineBtn" type="button" aria-label="Books saved on this phone">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4v9m0 0 3.2-3.2M12 13 8.8 9.8"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/>
+        </svg>
+        <span class="pill-count" id="offlineCount">10</span>
+      </button>
+      <button class="iconbtn" id="searchBtn" type="button" aria-label="Search your shelf">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.2"/><path d="m16 16 4 4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="find" id="findBar" hidden>
+    <input id="findInput" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+           placeholder="Title or author" aria-label="Search your shelf">
+  </div>
+
+  <main>
+    <section class="continue" id="continueCard" aria-label="Keep listening"></section>
+
+    <div class="shelf-head">
+      <h1>All books</h1>
+      <span class="count" id="shelfCount"></span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </main>
+
+</div>
+
+<script src="./shelf.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});</script>
+</body>
+</html>

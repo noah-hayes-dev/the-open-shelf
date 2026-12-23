@@ -1,0 +1,207 @@
+// Waqt shelf. Reads books.json, draws the shelf, keeps progress on the device.
+// No network, no dependencies: the same rule the rest of Waqt follows.
+
+const STATE_KEY = 'waqt.shelf.v1';
+
+const el = (tag, cls, html) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html != null) n.innerHTML = html;
+  return n;
+};
+
+const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M9 6.6c0-.5.5-.8.9-.5l7 4.9c.4.3.4.8 0 1.1l-7 4.9c-.4.3-.9 0-.9-.5V6.6Z"/></svg>';
+const SAVED = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#0b6b58" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
+
+const catalogue = {};
+const savedList = () => { try { return JSON.parse(localStorage.getItem('waqt.saved') || '[]'); } catch { return []; } };
+
+function minutes(dur) {
+  // "1h 31m" | "15m" | "47h 43m" -> minutes
+  const m = /^(?:(\d+)h)?\s*(?:(\d+)m)?$/.exec((dur || '').trim());
+  if (!m) return 0;
+  return (parseInt(m[1] || '0', 10) * 60) + parseInt(m[2] || '0', 10);
+}
+
+function left(dur, progress) {
+  const total = minutes(dur);
+  const rem = Math.max(0, Math.round(total * (1 - (progress || 0))));
+  if (rem >= 60) return `${Math.floor(rem / 60)}h ${String(rem % 60).padStart(2, '0')}m left`;
+  return `${rem}m left`;
+}
+
+function state() {
+  try { return JSON.parse(localStorage.getItem(STATE_KEY) || '{}'); } catch { return {}; }
+}
+
+function save(s) {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch {}
+}
+
+function openBook(slug) {
+  const s = state();
+  s.last = slug;
+  save(s);
+  const b = catalogue[slug];
+  // a book that has its own folder opens in the player; one that is still being
+  // recorded has nothing to play yet
+  if (b && b.path) location.href = `./player.html?book=${encodeURIComponent(b.path)}`;
+}
+
+// A shelf of fifty-two is small enough to scroll, but nobody should have to.
+// The icon opens one line, and typing narrows the shelf as he types.
+function wireFind(books) {
+  const bar = document.getElementById('findBar');
+  const input = document.getElementById('findInput');
+  const btn = document.getElementById('searchBtn');
+  const count = document.getElementById('shelfCount');
+  let noHit = null;
+
+  const apply = () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const cell of document.querySelectorAll('.book')) {
+      const hit = !q || (cell.dataset.find || '').includes(q);
+      cell.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    }
+    count.textContent = q ? `${shown} of ${books.length}` : String(books.length);
+    // his own band narrows the same way, and steps out of the way when nothing in it matches
+    const band = document.getElementById('mine');
+    if (band) {
+      let inBand = 0;
+      for (const c of band.querySelectorAll('.book')) if (c.style.display !== 'none') inBand++;
+      band.style.display = q && !inBand ? 'none' : '';
+      const cnt = band.querySelector('.count');
+      if (cnt) cnt.textContent = q ? String(inBand) : String(band.querySelectorAll('.book').length);
+    }
+    if (q && !shown) {
+      if (!noHit) {
+        noHit = el('p', 'no-hit', 'Nothing on this shelf matches that.');
+        document.querySelector('main').append(noHit);
+      }
+    } else if (noHit) { noHit.remove(); noHit = null; }
+  };
+
+  const open = (on) => {
+    bar.hidden = !on;
+    btn.setAttribute('aria-expanded', String(on));
+    if (on) { input.focus(); } else { input.value = ''; apply(); input.blur(); }
+  };
+
+  btn.onclick = () => open(bar.hidden);
+  input.addEventListener('input', apply);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+}
+
+async function main() {
+  const books = await (await fetch('./books.json')).json();
+  const s = state();
+  wireFind(books);
+  for (const b of books) catalogue[b.slug] = b;
+
+  // progress seeded by the shelf file until this device has its own
+  const progressOf = (b) => (s.progress && b.slug in s.progress) ? s.progress[b.slug] : b.progress;
+
+  // the badge counts what is actually on this phone, not what could be
+  const onPhone = new Set(savedList());
+  const btn = document.getElementById('offlineBtn');
+  document.getElementById('offlineCount').textContent = String(onPhone.size);
+  btn.style.display = onPhone.size ? 'inline-flex' : 'none';
+  document.getElementById('shelfCount').textContent = String(books.length);
+
+  // ---- continue card ----
+  const started = books
+    .map(b => ({ b, p: progressOf(b) }))
+    .filter(x => x.p != null && x.p > 0.01 && x.p < 0.995)
+    .sort((a, b) => b.p - a.p);
+
+  const card = document.getElementById('continueCard');
+  if (started.length) {
+    const { b, p } = started[0];
+    card.innerHTML = '';
+    card.append(
+      Object.assign(el('img', 'c-cover'), { src: b.cover, alt: '' }),
+      (() => {
+        const body = el('div', 'c-body');
+        body.append(
+          el('div', 'c-label', 'Continue'),
+          el('div', 'c-title', b.title),
+          el('div', 'c-meta', `${b.author} · ${left(b.dur, p)}`),
+          (() => { const bar = el('div', 'c-bar'); bar.append(el('i', null, '')); bar.firstChild.style.width = `${Math.round(p * 100)}%`; return bar; })()
+        );
+        return body;
+      })(),
+      (() => { const btn = el('span', 'c-play', PLAY); btn.setAttribute('role', 'button'); btn.setAttribute('aria-label', `Play ${b.title}`); return btn; })()
+    );
+    card.onclick = () => openBook(b.slug);
+  } else {
+    card.remove();
+  }
+
+  // ---- grid ----
+  const grid = document.getElementById('grid');
+  const frag = document.createDocumentFragment();
+  for (const b of books) {
+    const p = progressOf(b);
+    const cell = el('button', 'book');
+    cell.type = 'button';
+    cell.setAttribute('aria-label', `${b.title} by ${b.author}, ${b.dur}`);
+
+    const cv = el('div', 'cv');
+    const img = el('img');
+    img.src = b.cover;
+    img.alt = '';
+    img.loading = 'lazy';
+    cv.append(img);
+    if (p != null && p > 0.01 && p < 0.995) {
+      const bar = el('div', 'bar');
+      const i = el('i');
+      i.style.width = `${Math.round(p * 100)}%`;
+      bar.append(i);
+      cv.append(bar);
+    }
+    if (onPhone.has(b.slug)) cv.append(el('span', 'off', SAVED));
+
+    cell.append(cv, el('div', 't', b.title), el('div', 'a', b.author));
+    cell.dataset.find = `${b.title} ${b.author}`.toLowerCase();
+    cell.onclick = () => openBook(b.slug);
+    frag.append(cell);
+  }
+  grid.append(frag);
+
+  // ---- his own books, only when the private file is part of this build ----
+  let mine = null;
+  try {
+    const r = await fetch('./private.json', { cache: 'no-store' });
+    if (r.ok) mine = await r.json();
+  } catch {}
+  if (!mine || !Array.isArray(mine.books) || !mine.books.length) return;
+
+  const rule = el('div', 'rule');
+  const band = el('section', 'mine');
+  band.id = 'mine';
+  const head = el('div', 'shelf-head');
+  head.innerHTML =
+    '<span class="lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>' +
+    '<h2>Yours</h2><span class="pill">Private</span><span class="count">' + mine.books.length + '</span>';
+  const pg = el('div', 'grid');
+  for (const b of mine.books) {
+    catalogue[b.slug] = b;
+    const cell = el('button', 'book');
+    cell.type = 'button';
+    cell.setAttribute('aria-label', `${b.title} by ${b.author}`);
+    const cv = el('div', 'cv');
+    const img = el('img');
+    img.src = b.cover; img.alt = ''; img.loading = 'lazy';
+    cv.append(img);
+    cell.append(cv, el('div', 't', b.title), el('div', 'a', b.author));
+    cell.dataset.find = `${b.title} ${b.author}`.toLowerCase();
+    cell.onclick = () => openBook(b.slug);
+    pg.append(cell);
+  }
+  band.append(head, pg);
+  document.querySelector('main').append(rule, band);
+}
+
+main();
