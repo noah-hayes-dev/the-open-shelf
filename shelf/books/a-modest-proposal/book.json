@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/a-modest-proposal/1.mp3",
-      "seconds": 1231
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/a-modest-proposal/1.mp3",
+      "seconds": 1231,
+      "text": "text/1.txt"
     }
   ],
   "about": "Swift's proposal that the poor of Ireland sell their children as food, written in the calm voice of a man doing arithmetic. The most savage joke in English."
