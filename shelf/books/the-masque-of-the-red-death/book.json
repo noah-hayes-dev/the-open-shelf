@@ -7,8 +7,9 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "../../../audio/the-masque-of-the-red-death/1.mp3",
-      "seconds": 881
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/the-masque-of-the-red-death/1.mp3",
+      "seconds": 881,
+      "text": "text/1.txt"
     }
   ],
   "about": "A prince seals his friends inside an abbey to wait out a plague, and throws a masked ball. One guest in the seventh room is not on the list."
