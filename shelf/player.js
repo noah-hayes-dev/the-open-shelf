@@ -8,6 +8,8 @@ const START_AT = parseFloat(q.get('t') || '0') || 0;
 const AUTOPLAY = q.get('play') === '1';
 
 const $ = (id) => document.getElementById(id);
+// a chapter can name its own file, or point at where the recording already lives
+const src = (p) => (/^https?:/i.test(p) ? p : `${BOOK}/${p}`);
 const audio = $('audio');
 const words = $('words');
 const inner = $('inner');
@@ -58,6 +60,8 @@ function paintWords() {
   inner.innerHTML = '';
   spans = [];
   words.classList.remove('manual');
+  words.classList.remove('bare');
+  document.querySelector('.player').classList.remove('bare');
   inner.style.transform = '';
   let p = null, n = -1;
   for (const c of cues) {
@@ -153,7 +157,7 @@ function startAudio() {
   const c = book.chapters[chapter];
   if (audio.dataset.ch !== String(chapter)) {
     audio.dataset.ch = String(chapter);
-    audio.src = `${BOOK}/${c.audio}`;
+    audio.src = src(c.audio);
   }
   const go = () => {
     try { audio.currentTime = position; } catch {}
@@ -179,10 +183,30 @@ function loadChapter(i, at = 0, play = false) {
   position = at || 0;
   audio.dataset.ch = '';
   const cueSrc = q.get('cues') || c.cues;
-  const cueUrl = q.get('cues') ? cueSrc : `${BOOK}/${cueSrc}`;
+  const cueUrl = q.get('cues') ? cueSrc : src(cueSrc || '');
+
+  // a recording with no words yet: the cover gets the room, and nothing
+  // pretends to be the sentence being spoken
+  if (!cueSrc && !c.text) {
+    cues = [];
+    inner.innerHTML = '';
+    spans = [];
+    if (book.about) {
+      const p = document.createElement('p');
+      p.className = 'bare-about';
+      p.textContent = book.about;
+      inner.append(p);
+    }
+    words.classList.add('bare');
+    document.querySelector('.player').classList.add('bare');
+    words.classList.remove('manual');
+    paintProgress(position);
+    if (play) startAudio();
+    return Promise.resolve();
+  }
 
   if (!cueSrc && c.text) {
-    return fetch(`${BOOK}/${c.text}`)
+    return fetch(src(c.text))
       .then(r => (r.ok ? r.text() : ''))
       .then(t => {
         cues = [];
@@ -283,7 +307,7 @@ async function saveBook() {
     for (const f of files) {
       n++;
       $('saveLabel').textContent = `Saving ${n} of ${files.length}`;
-      const url = `${BOOK}/${f}`;
+      const url = src(f);
       // a save that was cut off picks up where it stopped
       try { if (await cache.match(url)) { ok++; continue; } } catch {}
       // one stalled file must not hang the whole save
@@ -313,7 +337,7 @@ async function main() {
   document.title = `${book.title} · Waqt`;
   $('hTitle').textContent = book.title;
   const cover = $('cover');
-  cover.src = book.cover ? `${BOOK}/${book.cover}` : `${BOOK}/cover.jpg`;
+  cover.src = book.cover ? src(book.cover) : `${BOOK}/cover.jpg`;
   $('atmos').style.backgroundImage = `url("${cover.src}")`;
 
   // where he stopped last time, unless the link itself says where to go
