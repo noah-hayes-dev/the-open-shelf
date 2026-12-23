@@ -19,3 +19,7 @@ details.chaps li button:hover,details.chaps li button[aria-current="true"]{backg
 .credit{font-size:14px;color:var(--muted);max-width:660px;margin:-6px 0 28px}
 .covenote{display:block;margin-top:8px;color:var(--history)}
 @media (max-width:560px){.searchbar{flex-wrap:wrap}.searchbar input{flex:1 1 100%}}
+
+
+/* Keep the site name visible on a phone: it is one short word. */
+.wordmark .words{display:inline !important}
