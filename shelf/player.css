@@ -184,6 +184,21 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sheetsub{padding:4px 6px 10px;font-size:13px;line-height:1.45;color:var(--muted)}
 .sheetrow.danger{color:#a3352b}
 
+/* a book that could not load keeps its words and loses its dead buttons */
+.player.empty .art,
+.player.empty .words,
+.player.empty .track,
+.player.empty .times,
+.player.empty .transport,
+.player.empty .foot,
+.player.empty .chline,
+.player.empty .nextup,
+.player.empty #chaptersBtn{display:none}
+.player.empty .controls{margin:auto 0}
+.player.empty .say{
+  padding:0 30px;text-align:center;font-size:15px;line-height:1.5;
+}
+
 /* the end of a book is a place to offer the next one, not a dead stop */
 .nextup{
   display:flex;align-items:center;justify-content:center;gap:8px;
