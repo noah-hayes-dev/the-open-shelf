@@ -1,0 +1,25 @@
+{
+  "slug": "bartleby-the-scrivener",
+  "title": "Bartleby, the Scrivener",
+  "author": "Herman Melville",
+  "category": "",
+  "cover": "../../../library/covers/bartleby-the-scrivener.jpg",
+  "chapters": [
+    {
+      "title": "Part 1",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/bartleby-the-scrivener/1.mp3",
+      "seconds": 1809
+    },
+    {
+      "title": "Part 2",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/bartleby-the-scrivener/2.mp3",
+      "seconds": 1837
+    },
+    {
+      "title": "Part 3",
+      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/bartleby-the-scrivener/3.mp3",
+      "seconds": 1801
+    }
+  ],
+  "about": "A Wall Street clerk answers every request with \"I would prefer not to,\" and slowly stops doing anything at all. Funny, then not."
+}
