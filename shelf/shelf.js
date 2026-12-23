@@ -158,7 +158,10 @@ async function main() {
 
   const card = document.getElementById('continueCard');
   if (started.length) {
-    const { b, p } = started[0];
+    // the one he had open a moment ago, when that is still unfinished; otherwise
+    // the one he is furthest into
+    const last = started.find(x => x.b.slug === s.last);
+    const { b, p } = last || started[0];
     card.innerHTML = '';
     card.append(
       Object.assign(el('img', 'c-cover'), { src: b.cover, alt: '' }),
