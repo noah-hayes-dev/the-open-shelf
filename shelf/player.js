@@ -347,6 +347,38 @@ function paintSave() {
   $('saveLabel').textContent = on ? 'Saved on this phone' : 'Save to this phone';
 }
 
+// When a book ends, the next thing he might want is the next book. The catalogue
+// says which ones can play and which he has already heard.
+let nextBook = null;
+async function findNext() {
+  try {
+    const res = await fetch('./books.json', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const all = await res.json();
+    if (!Array.isArray(all)) return null;
+    const i = all.findIndex(b => b.slug === book.slug);
+    const order = all.slice(i + 1).concat(all.slice(0, i + 1))
+      .filter(b => b.ready && b.path && b.slug !== book.slug);
+    if (!order.length) return null;
+    const st = shelfState();
+    const done = st.done || {};
+    const going = st.progress || {};
+    // an unread one first, then an unfinished one, then anything
+    return order.find(b => !done[b.slug] && !(b.slug in going))
+      || order.find(b => !done[b.slug])
+      || order[0];
+  } catch { return null; }
+}
+
+function offerNext() {
+  findNext().then(nb => {
+    if (!nb) return;
+    nextBook = nb;
+    $('nextUpTitle').textContent = nb.title;
+    $('nextUp').hidden = false;
+  });
+}
+
 // the files that belong to this book, so a save or a removal touches all of them
 function bookFiles() {
   const files = [];
@@ -427,7 +459,17 @@ async function saveBook() {
       const stop = setTimeout(() => ctrl.abort(), 20000);
       try {
         const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
-        if (res.ok) { await cache.put(url, res); ok++; }
+        if (res.ok) {
+          try { await cache.put(url, res); ok++; }
+          catch (e) {
+            // a full phone is not a dropped request, and it needs different words
+            if (e && (e.name === 'QuotaExceededError' || /quota|space/i.test(e.message || ''))) {
+              say('There is no room on the phone. Remove a book you have finished, then try again.', true);
+              $('saveLabel').textContent = `Saved ${ok} of ${files.length}`;
+              return;
+            }
+          }
+        }
       } catch {} finally { clearTimeout(stop); }
     }
     $('saveBtn').dataset.count = `${ok}/${files.length}`;
@@ -488,7 +530,7 @@ audio.addEventListener('timeupdate', () => {
   if (Math.abs(position - rememberedAt) >= 5) { rememberedAt = position; remember(); }
   sleepTick();
 });
-audio.addEventListener('playing', () => say(''));
+audio.addEventListener('playing', () => { say(''); $('nextUp').hidden = true; });
 audio.addEventListener('error', () => { if (audio.src) say(NO_SIGNAL); });
 audio.addEventListener('play', () => {
   setPlayIcon(true);
@@ -524,6 +566,7 @@ audio.addEventListener('ended', () => {
   Promise.resolve(loadChapter(0, 0, false)).then(() => {
     paintProgress(0);
     say('The end. Back at the start.', true);
+    offerNext();
   });
 });
 window.addEventListener('pagehide', remember);
@@ -583,6 +626,14 @@ $('fwd30').onclick = () => seek(position + 30);
 $('chaptersBtn').onclick = chaptersSheet;
 $('backBtn').onclick = () => { if (history.length > 1) history.back(); else location.href = './index.html'; };
 $('saveBtn').onclick = () => (book && isSaved(book.slug) ? removeSheet() : saveBook());
+
+$('nextUp').onclick = () => {
+  if (!nextBook) return;
+  const st = shelfState();
+  st.last = nextBook.slug;
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch {}
+  location.href = `./player.html?book=${encodeURIComponent(nextBook.path)}&play=1`;
+};
 
 // With the screen off, the lock screen is the only place the controls can be.
 // It gets the book, the cover and the same three things the player does.
