@@ -70,13 +70,18 @@ function freshFirst(req) {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
-    const fromPhone = () => caches.match(req).then(hit => { if (hit) finish(hit); return hit; });
+    // the address of a page carries what it is showing (player.html?book=...), while
+    // the phone holds the page itself: match on the file, not on the query
+    const fromPhone = () => caches.match(req, { ignoreSearch: true }).then(hit => { if (hit) finish(hit); return hit; });
     const timer = setTimeout(fromPhone, 1200);
     fetch(req).then(res => {
       clearTimeout(timer);
       if (res && res.ok && res.status === 200) {
         const copy = res.clone();
-        caches.open(SHELL).then(c => c.put(req, copy)).catch(() => {});
+        // file it under the file's own address, so opening the player for ten
+        // different books does not leave ten copies of player.html on the phone
+        const key = req.url.split('?')[0].split('#')[0];
+        caches.open(SHELL).then(c => c.put(key, copy)).catch(() => {});
       }
       finish(res);
     }).catch(() => {
