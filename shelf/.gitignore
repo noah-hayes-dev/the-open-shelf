@@ -1,0 +1,11 @@
+private.json
+private/
+dist/
+_*.html
+__pycache__/
+*.pyc
+audio/
+.env
+.env.*
+*.key
+*.pem
