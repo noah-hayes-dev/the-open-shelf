@@ -7,7 +7,7 @@
   "chapters": [
     {
       "title": "Complete reading",
-      "audio": "https://noah-hayes-dev.github.io/the-open-shelf/audio/a-modest-proposal/1.mp3",
+      "audio": "../../../audio/a-modest-proposal/1.mp3",
       "seconds": 1231
     }
   ],
