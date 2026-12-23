@@ -16,6 +16,7 @@
   --bg:#fbfbfa;
   --card:#ffffff;
   --accent:#0b6b58;
+  --accent-soft:#eaf3f0;
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -182,6 +183,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sheettitle{padding:2px 6px 0;font-size:15px;font-weight:650;letter-spacing:-.01em}
 .sheetsub{padding:4px 6px 10px;font-size:13px;line-height:1.45;color:var(--muted)}
 .sheetrow.danger{color:#a3352b}
+
+/* the end of a book is a place to offer the next one, not a dead stop */
+.nextup{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:4px 18px 0;padding:11px 14px;border-radius:14px;
+  width:calc(100% - 36px);
+  background:var(--accent-soft);color:var(--accent);font-size:13.5px;
+}
+.nextup[hidden]{display:none}
+.nextup .nu-l{opacity:.7}
+.nextup .nu-t{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* a recording with no words yet: the cover takes the room instead */
 .words.bare{display:flex;align-items:center;justify-content:center}
