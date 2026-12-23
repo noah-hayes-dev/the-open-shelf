@@ -117,7 +117,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 }
 .chline #chName{font-weight:600;color:rgba(16,22,26,.75)}
 
-.track{position:relative;height:26px;display:flex;align-items:center;cursor:pointer}
+.track{position:relative;height:26px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.track.scrub .knob{transform:translateX(-6px) scale(1.4)}
+.track:focus-visible{outline:none}
+.track:focus-visible .knob{box-shadow:0 0 0 5px var(--accent-soft), 0 1px 4px rgba(16,22,26,.35)}
 .track .rail{position:absolute;left:0;right:0;height:4px;border-radius:2px;background:#e7eaec}
 .track .fill{position:absolute;left:0;height:4px;border-radius:2px;background:var(--accent);width:0}
 .track .knob{
