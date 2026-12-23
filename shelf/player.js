@@ -127,6 +127,7 @@ function cueAt(t) {
   return best;
 }
 
+let paintTrack = () => {};
 function paintProgress(t) {
   if (t == null) t = position;
   const d = duration();
@@ -136,6 +137,7 @@ function paintProgress(t) {
   $('tNow').textContent = fmt(t);
   $('tLeft').textContent = d ? `-${fmt(d - t)}` : '';
   $('chLeft').textContent = d ? `${Math.max(0, Math.round((d - t) / 60))} min left` : '';
+  paintTrack(t);
 }
 
 function syncCue(t) {
@@ -251,9 +253,11 @@ function closeSheet() {
 // A timer for listening in the dark: the book stops on its own and the phone
 // goes quiet, without him having to find the screen again.
 let sleepAt = 0;
-const SLEEP_STEPS = [0, 15, 30, 45];
+// a fixed number of minutes, or the end of the chapter: the second one is what
+// you want when you fall asleep to a book and do not know how long you will last
+const SLEEP_STEPS = [0, 15, 30, 45, 'chapter'];
 let sleepPick = 0;
-const sleepLabel = () => (sleepPick ? `${sleepPick} minutes` : 'Off');
+const sleepLabel = () => (sleepPick === 'chapter' ? 'End of chapter' : sleepPick ? `${sleepPick} minutes` : 'Off');
 
 function sleepTick() {
   if (!sleepAt) return;
@@ -289,7 +293,7 @@ function chaptersSheet() {
   sleep.onclick = () => {
     const i = SLEEP_STEPS.indexOf(sleepPick);
     sleepPick = SLEEP_STEPS[(i + 1) % SLEEP_STEPS.length];
-    sleepAt = sleepPick ? Date.now() + sleepPick * 60000 : 0;
+    sleepAt = (typeof sleepPick === 'number' && sleepPick) ? Date.now() + sleepPick * 60000 : 0;
     sleep.classList.toggle('on', !!sleepPick);
     paint();
   };
@@ -498,6 +502,15 @@ audio.addEventListener('pause', () => {
 // one chapter ending runs into the next one, so a book plays through with the
 // screen off and nobody has to open the chapters sheet in the middle of it
 audio.addEventListener('ended', () => {
+  // the sleep timer asked for the end of this chapter and no further
+  if (sleepPick === 'chapter') {
+    sleepPick = 0;
+    sleepAt = 0;
+    setPlayIcon(false);
+    remember();
+    say('The sleep timer stopped the book.', true);
+    return;
+  }
   const last = !book || !book.chapters || chapter >= book.chapters.length - 1;
   if (!last) { loadChapter(chapter + 1, 0, true); return; }
   // the last chapter ran out: take the clock to the end of it, so the record
@@ -515,6 +528,54 @@ audio.addEventListener('ended', () => {
 });
 window.addEventListener('pagehide', remember);
 document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
+
+// The track is where he reaches when he wants to go back a page or two. A tap
+// jumps there, a drag finds it, and the time under it follows his finger.
+(function wireTrack() {
+  const track = $('track');
+  if (!track) return;
+  track.tabIndex = 0;
+  track.setAttribute('role', 'slider');
+  track.setAttribute('aria-label', 'Position in this chapter');
+  const at = (x) => {
+    const r = track.getBoundingClientRect();
+    const f = r.width ? Math.min(1, Math.max(0, (x - r.left) / r.width)) : 0;
+    return f * (duration() || 0);
+  };
+  paintTrack = (t) => {
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', String(Math.round(duration() || 0)));
+    track.setAttribute('aria-valuenow', String(Math.round(t || 0)));
+    track.setAttribute('aria-valuetext', fmt(t || 0));
+  };
+  let dragging = false;
+  track.addEventListener('pointerdown', (ev) => {
+    if (!duration()) return;
+    dragging = true;
+    track.classList.add('scrub');
+    try { track.setPointerCapture(ev.pointerId); } catch {}
+    seek(at(ev.clientX));
+    ev.preventDefault();
+  });
+  track.addEventListener('pointermove', (ev) => { if (dragging) seek(at(ev.clientX)); });
+  const stop = (ev) => {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove('scrub');
+    try { track.releasePointerCapture(ev.pointerId); } catch {}
+    // a drag that ends where the finger is leaves the book playing from there
+    if (!audio.paused) audio.play().catch(() => {});
+  };
+  track.addEventListener('pointerup', stop);
+  track.addEventListener('pointercancel', stop);
+  track.addEventListener('keydown', (ev) => {
+    const step = ev.shiftKey ? 30 : 15;
+    if (ev.key === 'ArrowRight') { seek(position + step); ev.preventDefault(); }
+    else if (ev.key === 'ArrowLeft') { seek(position - step); ev.preventDefault(); }
+    else if (ev.key === 'Home') { seek(0); ev.preventDefault(); }
+    else if (ev.key === 'End') { seek(duration()); ev.preventDefault(); }
+  });
+})();
 
 $('play').onclick = () => (audio.paused ? startAudio() : audio.pause());
 $('back15').onclick = () => seek(position - 15);
