@@ -11,6 +11,7 @@ const el = (tag, cls, html) => {
 };
 
 const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M9 6.6c0-.5.5-.8.9-.5l7 4.9c.4.3.4.8 0 1.1l-7 4.9c-.4.3-.9 0-.9-.5V6.6Z"/></svg>';
+const DONE = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#0b6b58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
 const SAVED = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="#0b6b58" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 9.5 17 19 7.5"/></svg>';
 
 const catalogue = {};
@@ -141,6 +142,9 @@ async function main() {
 
   // the badge counts what is actually on this phone, not what could be
   const onPhone = new Set(savedList());
+  // books he has heard to the end, so the shelf can say so instead of quietly
+  // looking untouched
+  const finished = new Set(Object.keys(s.done || {}));
   const btn = document.getElementById('offlineBtn');
   document.getElementById('offlineCount').textContent = String(onPhone.size);
   btn.style.display = onPhone.size ? 'inline-flex' : 'none';
@@ -182,7 +186,7 @@ async function main() {
     const p = progressOf(b);
     const cell = el('button', 'book');
     cell.type = 'button';
-    cell.setAttribute('aria-label', `${b.title} by ${b.author}, ${b.dur}`);
+    cell.setAttribute('aria-label', `${b.title} by ${b.author}, ${b.dur}${finished.has(b.slug) ? ', finished' : ''}`);
 
     const cv = el('div', 'cv');
     const img = el('img');
@@ -211,10 +215,16 @@ async function main() {
       bar.append(i);
       cv.append(bar);
     }
+    if (finished.has(b.slug) && !(p != null && p > 0.01 && p < 0.995)) {
+      const fin = el('span', 'fin', DONE);
+      fin.setAttribute('aria-label', 'Finished');
+      cv.append(fin);
+    }
     if (onPhone.has(b.slug)) cv.append(el('span', 'off', SAVED));
     if (!b.ready) cell.classList.add('soon');
 
     cell.append(cv, el('div', 't', b.title), el('div', 'a', b.author));
+    cell.id = `b-${b.slug}`;
     cell.dataset.find = `${b.title} ${b.author}`.toLowerCase();
     cell.dataset.saved = onPhone.has(b.slug) ? '1' : '';
     cell.onclick = () => openBook(b.slug);
