@@ -489,6 +489,41 @@ async function unsaveBook() {
   } catch {}
 }
 
+// A save has to survive a slow connection and give up on a dead one. A fixed
+// twenty seconds did neither: a twenty five megabyte part on a poor signal takes
+// minutes and was being thrown away, while a stalled request should not hold the
+// whole book hostage. So the clock is a stall clock: every chunk that arrives
+// resets it, and nothing arriving for twenty seconds ends that one file.
+const STALL_MS = 20000;
+
+async function fetchToCache(url, cache) {
+  const ctrl = new AbortController();
+  let timer = setTimeout(() => ctrl.abort(), STALL_MS);
+  const bump = () => { clearTimeout(timer); timer = setTimeout(() => ctrl.abort(), STALL_MS); };
+  try {
+    const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    if (!res.ok) return false;
+    if (!res.body || !res.body.getReader) { await cache.put(url, res); return true; }
+    const reader = res.body.getReader();
+    const chunks = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bump();
+      if (value) chunks.push(value);
+    }
+    clearTimeout(timer);
+    const type = res.headers.get('content-type') || 'application/octet-stream';
+    const blob = new Blob(chunks, { type });
+    await cache.put(url, new Response(blob, { headers: { 'Content-Type': type } }));
+    return true;
+  } catch (e) {
+    // a full phone is not a dropped request, and it needs different words
+    if (e && (e.name === 'QuotaExceededError' || /quota|space/i.test(e.message || ''))) return 'full';
+    return false;
+  } finally { clearTimeout(timer); }
+}
+
 async function saveBook() {
   if (!book || isSaved(book.slug)) return;
   // nothing to save with no signal, and the tap should say so rather than
@@ -505,23 +540,13 @@ async function saveBook() {
       const url = src(f);
       // a save that was cut off picks up where it stopped
       try { if (await cache.match(url)) { ok++; continue; } } catch {}
-      // one stalled file must not hang the whole save
-      const ctrl = new AbortController();
-      const stop = setTimeout(() => ctrl.abort(), 20000);
-      try {
-        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
-        if (res.ok) {
-          try { await cache.put(url, res); ok++; }
-          catch (e) {
-            // a full phone is not a dropped request, and it needs different words
-            if (e && (e.name === 'QuotaExceededError' || /quota|space/i.test(e.message || ''))) {
-              say('There is no room on the phone. Remove a book you have finished, then try again.', true);
-              $('saveLabel').textContent = `Saved ${ok} of ${files.length}`;
-              return;
-            }
-          }
-        }
-      } catch {} finally { clearTimeout(stop); }
+      const got = await fetchToCache(url, cache);
+      if (got === 'full') {
+        say('There is no room on the phone. Remove a book you have finished, then try again.', true);
+        $('saveLabel').textContent = `Saved ${ok} of ${files.length}`;
+        return;
+      }
+      if (got) ok++;
     }
     $('saveBtn').dataset.count = `${ok}/${files.length}`;
     if (ok === files.length) {
