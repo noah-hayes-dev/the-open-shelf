@@ -1,0 +1,13 @@
+The two font files in this folder are open-licensed and are shipped with the shelf
+so it never reaches for a font over the network.
+
+  inter.woff2       Inter, by Rasmus Andersson. SIL Open Font License 1.1.
+                    https://github.com/rsms/inter
+
+  serif.woff2       Source Serif 4, by Frank Grießhammer / Adobe.
+                    SIL Open Font License 1.1.
+                    https://github.com/adobe-fonts/source-serif
+
+Both licences allow use, modification and redistribution inside this app, including
+its web build, as long as the licence text travels with the files. Full licence text:
+https://openfontlicense.org/open-font-license-official-text/
