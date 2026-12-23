@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # build 2026-12-22: artwork covers, and the read-only row lightened.
-"""Refresh The Open Shelf.
+"""Refresh Waqt (the shelf at noah-hayes-dev.github.io/the-open-shelf).
 
 Runs from GitHub Actions on every push to main, and by hand from the
 Actions tab. It is idempotent: a second run on unchanged input writes
@@ -175,14 +175,28 @@ def search_text(b):
 # page furniture
 # --------------------------------------------------------------------------
 
-WORDMARK_OLD = 'The <span class="acc">Listening</span> Shelf'
-WORDMARK_NEW = 'The <span class="acc">Open</span> Shelf'
+NAME = "Waqt"
+CSS_V = "20261223"
+WORDMARK = '<span class="words"><span class="acc">Waqt</span></span>'
+OLD_WORDMARKS = (
+    '<span class="words">The <span class="acc">Listening</span> Shelf</span>',
+    '<span class="words">The <span class="acc">Open</span> Shelf</span>',
+    'The <span class="acc">Listening</span> Shelf',
+    'The <span class="acc">Open</span> Shelf',
+)
+OLD_NAMES = ("The Listening Shelf", "The Open Shelf")
 
 
 def one_name(s):
-    """The site is called The Open Shelf. Nothing on a page should call it anything else."""
-    s = s.replace(WORDMARK_OLD, WORDMARK_NEW)
-    s = s.replace("The Listening Shelf", "The Open Shelf")
+    """The site is called Waqt. Nothing on a page should call it anything else, under
+    either of the names it has had before."""
+    for wm in OLD_WORDMARKS:
+        s = s.replace(wm, WORDMARK)
+    for old in OLD_NAMES:
+        s = s.replace(old, NAME)
+    # the stylesheet is linked with a version token; bump it so a css change reaches
+    # browsers instead of sitting behind a cached copy
+    s = re.sub(r"(assets/library\.css)\?v=\d+", r"\1?v=%s" % CSS_V, s)
     return s
 
 
@@ -344,8 +358,9 @@ def rebuild_index(path, all_books, is_home):
 
     # headline numbers
     s = re.sub(r"<h1>\d+ books, free to read\.", "<h1>%d books, free to read." % n, s)
-    s = re.sub(r"<title>\d+ books, free to read now</title>|<title>The Open Shelf: \d+ free books to read now</title>",
-               "<title>The Open Shelf: %d free books to read now</title>" % n, s)
+    s = re.sub(r"<title>\d+ books, free to read now</title>"
+               r"|<title>(?:The Open Shelf|Waqt): \d+ free books to read now</title>",
+               "<title>Waqt: %d free books to read now</title>" % n, s)
     desc = ('%d public-domain books across 9 categories, free to read on the page. '
             '%d have audio: our own narration and LibriVox volunteer recordings.' % (n, len(with_audio)))
     s = re.sub(r'<meta (?:property="og:description"|name="twitter:description"|name="description") content="[^"]*">',
@@ -453,14 +468,14 @@ BASE = "https://noah-hayes-dev.github.io/the-open-shelf"
 CHANNEL_HEAD = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
   <channel>
-    <title>The Open Shelf</title>
+    <title>Waqt</title>
     <link>%s/</link>
     <atom:link href="%s/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>The Open Shelf is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</description>
+    <description>Waqt is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</description>
     <language>en</language>
-    <itunes:author>The Open Shelf</itunes:author>
+    <itunes:author>Waqt</itunes:author>
     <itunes:image href="%s/assets/cover-3000.jpg"/>
-    <itunes:summary>The Open Shelf is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</itunes:summary>
+    <itunes:summary>Waqt is a free audiobook show: public-domain books read aloud, one chapter at a time, playable right here in your browser. No account, no paywall, no ads.</itunes:summary>
     <itunes:explicit>false</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <podcast:guid>795e82d9-0d1a-5d8c-a06b-973b10482305</podcast:guid>
@@ -700,7 +715,7 @@ def write_search_index(all_books):
           json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
 
 
-README = """# The Open Shelf
+README = """# Waqt
 
 Free public-domain books, read in the browser, with a recording on every book we can find one for.
 
