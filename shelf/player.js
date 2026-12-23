@@ -316,6 +316,12 @@ function chaptersSheet() {
     sh.append(b);
   });
 
+  // a book in many parts opens the sheet at the part he is in, not at part one
+  const here = sh.querySelector('.sheetrow.on');
+  if (here) requestAnimationFrame(() => {
+    sh.scrollTop = Math.max(0, here.offsetTop - sh.clientHeight / 2 + here.offsetHeight / 2);
+  });
+
   const sleep = document.createElement('button');
   sleep.type = 'button';
   sleep.className = 'sheetrow sleep' + (sleepPick ? ' on' : '');
