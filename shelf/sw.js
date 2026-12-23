@@ -34,6 +34,34 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// A saved file answers a byte range out of what is already on the phone: cut the
+// stored copy, say which bytes these are, and the audio element carries on as if
+// the network had answered. With nothing saved, the request goes where it would
+// have gone anyway.
+async function rangeFromCache(req, range) {
+  const cached = await caches.match(req.url, { ignoreVary: true });
+  if (!cached) return fetch(req);
+  const buf = await cached.arrayBuffer();
+  const size = buf.byteLength;
+  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  let start = m[1] ? parseInt(m[1], 10) : 0;
+  let end = m[2] ? parseInt(m[2], 10) : size - 1;
+  if (!isFinite(start) || start < 0 || start >= size) start = 0;
+  if (!isFinite(end) || end >= size) end = size - 1;
+  if (end < start) end = size - 1;
+  const chunk = buf.slice(start, end + 1);
+  return new Response(chunk, {
+    status: 206,
+    statusText: 'Partial Content',
+    headers: {
+      'Content-Type': cached.headers.get('Content-Type') || 'audio/mpeg',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': String(chunk.byteLength),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
 // cache first: a saved book must play with the radio off, and a fresh copy can wait
 // until the next save
 self.addEventListener('fetch', (e) => {
@@ -42,9 +70,13 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // Skipping to the middle of a chapter asks for a byte range. Those must reach the
-  // network or the saved copy, never be stored as if they were the whole file.
-  if (req.headers.has('range')) return;
+  // Skipping to the middle of a chapter asks for a byte range. A saved book has to
+  // answer those itself, or it stops playing the moment the signal does.
+  const range = req.headers.get('range');
+  if (range) {
+    e.respondWith(rangeFromCache(req, range));
+    return;
+  }
 
   // Book files belong to the save button, which files them once, under BOOKS.
   // Storing them a second time here would double what the phone has to hold.
