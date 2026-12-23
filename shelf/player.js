@@ -316,10 +316,19 @@ function remember() {
   s.last = book.slug;
   s.progress = s.progress || {};
   s.pos = s.pos || {};
+  s.done = s.done || {};
   const frac = total ? Math.min(1, (before + position) / total) : 0;
-  if (frac > 0.005 && frac < 0.995) s.progress[book.slug] = frac;
-  else delete s.progress[book.slug];
-  s.pos[book.slug] = { c: chapter, t: Math.round(position) };
+  if (frac >= 0.995) {
+    // the whole book is behind him: the shelf says finished, and opening it
+    // again starts at the top instead of at the last second of the last chapter
+    s.done[book.slug] = 1;
+    delete s.progress[book.slug];
+    delete s.pos[book.slug];
+  } else {
+    if (frac > 0.005) { s.progress[book.slug] = frac; delete s.done[book.slug]; }
+    else delete s.progress[book.slug];
+    s.pos[book.slug] = { c: chapter, t: Math.round(position) };
+  }
   try { localStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch {}
 }
 
@@ -384,12 +393,16 @@ async function main() {
   $('atmos').style.backgroundImage = `url("${cover.src}")`;
 
   // where he stopped last time, unless the link itself says where to go
-  const last = shelfState().pos && shelfState().pos[book.slug];
-  const resume = !q.get('t') && last && book.chapters[last.c]
+  const st = shelfState();
+  const last = st.pos && st.pos[book.slug];
+  const finished = !!(st.done && st.done[book.slug]);
+  const resume = !q.get('t') && !finished && last && book.chapters[last.c]
     ? [last.c, last.t || 0]
     : [0, START_AT];
   await loadChapter(resume[0], resume[1], AUTOPLAY);
   started = true;
+  // a small hook for tests: the book and its first chapter are in place
+  document.documentElement.dataset.ready = '1';
   mediaSession();
   paintSave();
   if (q.get('sheet') === '1') chaptersSheet();
@@ -419,7 +432,24 @@ audio.addEventListener('pause', () => {
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   remember();
 });
-audio.addEventListener('ended', remember);
+// one chapter ending runs into the next one, so a book plays through with the
+// screen off and nobody has to open the chapters sheet in the middle of it
+audio.addEventListener('ended', () => {
+  const last = !book || !book.chapters || chapter >= book.chapters.length - 1;
+  if (!last) { loadChapter(chapter + 1, 0, true); return; }
+  // the last chapter ran out: take the clock to the end of it, so the record
+  // says finished rather than trusting whichever tick landed last
+  const secs = (book.chapters[chapter] || {}).seconds || 0;
+  if (secs) position = Math.max(position, secs);
+  remember();
+  setPlayIcon(false);
+  // back to the first page, so play starts the book again rather than the last
+  // minute of it
+  Promise.resolve(loadChapter(0, 0, false)).then(() => {
+    paintProgress(0);
+    say('The end. Back at the start.', true);
+  });
+});
 window.addEventListener('pagehide', remember);
 document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); });
 
