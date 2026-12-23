@@ -162,7 +162,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   height:2.6em;padding-right:2px;
 }
-.book .a{margin-top:1px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book .a{margin-top:1px;font-size:11.5px;color:#68737c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* the shelf saying where it is, rather than an empty white page */
 .note{
@@ -230,6 +230,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    is not cut to "The Declaration ..." on a card whose cover already shows it */
 @media (max-width:360px){
   .book .t{-webkit-line-clamp:3;height:3.9em}
-  .book .a{font-size:10.5px}
+  .book .a{font-size:11px}
   .grid{gap:18px 10px;padding:0 12px}
 }
