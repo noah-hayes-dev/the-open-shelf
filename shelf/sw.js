@@ -62,8 +62,30 @@ async function rangeFromCache(req, range) {
   });
 }
 
-// cache first: a saved book must play with the radio off, and a fresh copy can wait
-// until the next save
+// The shelf itself asks the network first and falls back to the copy on the phone,
+// so a new shelf.js or player.js is live the next time he opens it. A saved book
+// still answers from the phone: that is the part that has to work with the radio off.
+// If the network is slow, the phone's copy answers after a moment instead of a wait.
+function freshFirst(req) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
+    const fromPhone = () => caches.match(req).then(hit => { if (hit) finish(hit); return hit; });
+    const timer = setTimeout(fromPhone, 1200);
+    fetch(req).then(res => {
+      clearTimeout(timer);
+      if (res && res.ok && res.status === 200) {
+        const copy = res.clone();
+        caches.open(SHELL).then(c => c.put(req, copy)).catch(() => {});
+      }
+      finish(res);
+    }).catch(() => {
+      clearTimeout(timer);
+      fromPhone().then(hit => { if (!hit) finish(new Response('', { status: 504, statusText: 'Offline' })); });
+    });
+  });
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -85,13 +107,5 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok && res.status === 200) {
-        const copy = res.clone();
-        caches.open(SHELL).then(c => c.put(req, copy)).catch(() => {});
-      }
-      return res;
-    }).catch(() => hit))
-  );
+  e.respondWith(freshFirst(req));
 });
